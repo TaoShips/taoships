@@ -1,0 +1,64 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import EditorialProseLayout from '@/layouts/EditorialProseLayout.astro';
+import { siteConfig } from '@/config/site';
+import {
+  buildBlogPostingNode,
+  buildBreadcrumbNode,
+  buildGraph,
+} from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+interface Props {
+  post: CollectionEntry<'blog'>;
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const pageUrl = `/blog/${post.id}`;
+
+const schema = buildGraph([
+  buildBlogPostingNode({
+    title: post.data.title,
+    description: post.data.description,
+    url: pageUrl,
+    datePublished: post.data.datePublished,
+    dateModified: post.data.dateModified,
+    ogImage: post.data.ogImage,
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Blog', url: '/blog' },
+    { name: post.data.title, url: pageUrl },
+  ]),
+]);
+---
+
+<EditorialProseLayout
+  title={`${post.data.title} — ${siteConfig.name}`}
+  description={post.data.description}
+  canonical={pageUrl}
+  ogImage={post.data.ogImage}
+  ogType="article"
+  eyebrow="Blog"
+  heading={post.data.title}
+  lead={post.data.description}
+  datePublished={post.data.datePublished}
+  dateModified={post.data.dateModified}
+  headings={headings}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Blog', href: '/blog' },
+    { label: post.data.title },
+  ]}
+  schema={schema}
+>
+  <Content />
+</EditorialProseLayout>

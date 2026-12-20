@@ -92,6 +92,12 @@
   box-shadow: var(--card-shadow);
 }
 
+.stage-grid {
+  background-color: var(--surface-subtle);
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
 /* Editorial prose overrides for high-contrast light/dark reading */
 .editorial-prose {
   --tw-prose-body: var(--text);

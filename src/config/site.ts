@@ -53,9 +53,9 @@ export const siteConfig: SiteConfig = {
   author: 'Tao',
   url: 'https://taoships.com',
   locale: 'en-US',
-  title: 'TaoShips — Shopify Apps & Practical Tools by Tao',
+  title: 'TaoShips — Software & Practical Tools by Tao',
   description:
-    'I am Tao (TaoShips), an independent developer building calm, practical Shopify apps and merchant tools.',
+    'I am Tao (TaoShips), an independent developer building calm, practical software, e-commerce apps, and web tools.',
   supportEmail: 'support@taoships.com',
   contactEmail: 'tao@taoships.com',
   assets: {
@@ -66,8 +66,8 @@ export const siteConfig: SiteConfig = {
   social,
   sameAs: Object.values(social).filter((href) => href.trim().length > 0),
   features: {
-    showTools: false,
-    showBlog: false,
+    showTools: true,
+    showBlog: true,
     showNewsletter: false,
   },
   newsletter: {

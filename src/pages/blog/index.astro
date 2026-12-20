@@ -1,0 +1,102 @@
+---
+import { getCollection } from 'astro:content';
+import StudioHubLayout from '@/layouts/StudioHubLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import SocialIcon from '@/components/SocialIcon.astro';
+import { siteConfig } from '@/config/site';
+import { formatDateDisplay, formatDateIso } from '@/lib/dates';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime(),
+);
+
+const hasPosts = posts.length > 0;
+---
+
+<StudioHubLayout
+  title={`Blog — ${siteConfig.name}`}
+  description={`Notes on building, shipping, and product trade-offs by ${siteConfig.author} (${siteConfig.name}).`}
+  canonical="/blog"
+  noindex={!hasPosts}
+>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]} />
+
+  <header class="max-w-2xl">
+    <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+      Writing
+    </p>
+    <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
+      Blog
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
+      Practical notes on building, shipping, and maintaining focused software.
+    </p>
+  </header>
+
+  {
+    hasPosts ? (
+      <section class="card-surface mt-10 divide-y divide-[var(--border)] overflow-hidden">
+        {posts.map((post) => (
+          <a
+            href={`/blog/${post.id}`}
+            class="group block p-6 transition-colors hover:bg-[var(--surface-subtle)]/60"
+          >
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--text-muted)]">
+              <time datetime={formatDateIso(post.data.datePublished)}>
+                {formatDateDisplay(post.data.datePublished)}
+              </time>
+              {post.data.tags.map((tag) => (
+                <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px]">
+                  {tag}
+                </span>
+              ))}
+            </div>
+            <h2 class="mt-2.5 text-lg font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+              {post.data.title}
+            </h2>
+            <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              {post.data.description}
+            </p>
+          </a>
+        ))}
+      </section>
+    ) : (
+      <section class="card-surface mt-10 overflow-hidden">
+        <div class="stage-grid border-b border-[var(--border)] px-6 py-8 sm:px-8">
+          <div class="flex items-center gap-3">
+            <span class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--accent)]">
+              <SocialIcon name="blog" class="h-5 w-5" />
+            </span>
+            <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+              Coming soon
+            </span>
+          </div>
+        </div>
+        <div class="p-6 sm:p-8">
+          <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+            Writing is on the way
+          </h2>
+          <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
+            I&rsquo;m keeping this space quiet until there are genuinely useful build
+            notes, deep dives, and honest comparisons worth publishing.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href="/apps"
+              class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              <span>Explore Apps</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+            <a
+              href="/about"
+              class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+            >
+              About {siteConfig.author}
+            </a>
+          </div>
+        </div>
+      </section>
+    )
+  }
+</StudioHubLayout>

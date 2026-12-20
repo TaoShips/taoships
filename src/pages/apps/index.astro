@@ -14,10 +14,31 @@ const apps = (await getCollection('apps')).sort(
   (a, b) => b.data.dateModified.getTime() - a.data.dateModified.getTime(),
 );
 
+const pillars = [
+  {
+    index: '01',
+    title: 'Native & Fast',
+    description:
+      'Lightweight storefront extensions with zero edits to your theme Liquid source files.',
+  },
+  {
+    index: '02',
+    title: 'Direct Support',
+    description:
+      'Every message goes straight to me—no ticket queues or scripted chatbots.',
+  },
+  {
+    index: '03',
+    title: 'Flat-Rate Pricing',
+    description:
+      'Clear, predictable plans that never charge more just because your order volume grows.',
+  },
+];
+
 const schema = buildGraph([
   buildWebPageNode({
     name: `Apps — ${siteConfig.name}`,
-    description: `Shopify apps built and maintained by ${siteConfig.author} (${siteConfig.name}).`,
+    description: `Software and e-commerce apps built and maintained by ${siteConfig.author} (${siteConfig.name}).`,
     url: '/apps',
   }),
   buildBreadcrumbNode([
@@ -29,7 +50,7 @@ const schema = buildGraph([
 
 <StudioHubLayout
   title={`Apps — ${siteConfig.name}`}
-  description={`Shopify apps built and maintained by ${siteConfig.author} (${siteConfig.name}), including documentation, support, and privacy pages.`}
+  description={`Software and e-commerce apps built and maintained by ${siteConfig.author} (${siteConfig.name}), including documentation, support, and privacy pages.`}
   canonical="/apps"
   schema={schema}
 >
@@ -40,11 +61,12 @@ const schema = buildGraph([
       Product Index
     </p>
     <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
-      Shopify Apps
+      Apps
     </h1>
     <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-      Focused apps built and maintained directly by {siteConfig.author}. Each app
-      ships with its own overview, support FAQ, and privacy policy page.
+      Focused software built and maintained directly by {siteConfig.author}&mdash;currently
+      centered on Shopify apps, with room to grow. Every app ships with its own overview,
+      support FAQ, and privacy policy page.
     </p>
   </header>
 
@@ -79,7 +101,10 @@ const schema = buildGraph([
                 ]}
               >
                 <div>
-                  <div class="flex flex-wrap items-center gap-2.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                      Shopify App
+                    </span>
                     <StatusBadge status={app.data.status} />
                     {app.data.version && (
                       <span class="font-mono text-xs text-[var(--text-muted)]">
@@ -157,7 +182,7 @@ const schema = buildGraph([
               </div>
 
               {hasImageDemo && app.data.demo && (
-                <div class="flex items-center justify-center border-t border-[var(--border)] bg-[var(--surface-subtle)] p-4 sm:p-5 lg:col-span-5 lg:border-l lg:border-t-0">
+                <div class="stage-grid flex items-center justify-center border-t border-[var(--border)] p-4 sm:p-5 lg:col-span-5 lg:border-l lg:border-t-0">
                   <a
                     href={`/apps/${app.id}`}
                     class="block w-full overflow-hidden rounded-lg border border-[var(--border)] bg-white transition-colors group-hover:border-[var(--accent)]/50"
@@ -175,6 +200,25 @@ const schema = buildGraph([
           </article>
         );
       })
+    }
+  </section>
+
+  <!-- Engineering standards for all apps -->
+  <section
+    aria-label="Product standards"
+    class="mt-14 grid gap-6 border-t border-[var(--border)] pt-8 sm:grid-cols-3"
+  >
+    {
+      pillars.map((pillar) => (
+        <div class="space-y-1.5">
+          <p class="font-mono text-[11px] font-medium tracking-wider text-[var(--accent)]">
+            {pillar.index} / {pillar.title.toUpperCase()}
+          </p>
+          <p class="text-sm leading-relaxed text-[var(--text-muted)]">
+            {pillar.description}
+          </p>
+        </div>
+      ))
     }
   </section>
 </StudioHubLayout>

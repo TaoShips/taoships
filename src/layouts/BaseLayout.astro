@@ -108,8 +108,8 @@ const currentYear = new Date().getUTCFullYear();
           <span>{siteConfig.name}</span>
         </a>
 
-        <div class="flex items-center gap-3 sm:gap-4">
-          <nav aria-label="Primary" class="flex items-center gap-1 sm:gap-1.5">
+        <div class="flex items-center gap-2 sm:gap-4">
+          <nav aria-label="Primary" class="flex items-center gap-0.5 sm:gap-1.5">
             {
               navItems.map((item) => {
                 const active = isNavActive(item.href);
@@ -118,7 +118,7 @@ const currentYear = new Date().getUTCFullYear();
                     href={item.href}
                     aria-current={active ? 'page' : undefined}
                     class:list={[
-                      'rounded-md px-2.5 py-1 text-sm transition-colors',
+                      'rounded-md px-2 py-1 text-sm transition-colors sm:px-2.5',
                       active
                         ? 'bg-[var(--surface-subtle)] font-medium text-[var(--text)]'
                         : 'text-[var(--text-muted)] hover:bg-[var(--surface-subtle)]/70 hover:text-[var(--text)]',
@@ -159,7 +159,7 @@ const currentYear = new Date().getUTCFullYear();
               <span>{siteConfig.name}</span>
             </a>
             <p class="mt-3 max-w-xs text-sm leading-relaxed text-[var(--text-muted)]">
-              Independent Shopify apps and practical tools built and maintained by{' '}
+              Calm, practical software and web tools built and maintained by{' '}
               {siteConfig.author}.
             </p>
           </div>

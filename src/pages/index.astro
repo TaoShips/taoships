@@ -29,37 +29,36 @@ const flagshipAccentStyle =
         .join('; ')
     : undefined;
 
-const blogPosts = siteConfig.features.showBlog
-  ? (await getCollection('blog', ({ data }) => !data.draft))
-      .sort((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime())
-      .slice(0, 3)
-  : [];
-
-const showToolsSection = siteConfig.features.showTools && tools.length > 0;
-const showBlogSection = siteConfig.features.showBlog && blogPosts.length > 0;
+const allPublishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime(),
+);
+const blogCount = allPublishedPosts.length;
 const showNewsletterSection =
   siteConfig.features.showNewsletter &&
   siteConfig.newsletter.enabled &&
   siteConfig.newsletter.actionUrl.trim().length > 0;
 
-const pillars = [
+const sections = [
   {
-    index: '01',
-    title: 'Native OS 2.0',
-    description:
-      'Lightweight Theme App Extensions with zero edits to your Liquid source files.',
+    key: 'apps',
+    label: 'Apps',
+    href: '/apps',
+    meta: apps.length === 1 ? '1 live' : `${apps.length} apps`,
+    description: 'Focused software products built and maintained directly.',
   },
   {
-    index: '02',
-    title: 'Direct Support',
-    description:
-      'Every message goes straight to me—no ticket loops or scripted chatbots.',
+    key: 'tools',
+    label: 'Tools',
+    href: '/tools',
+    meta: tools.length > 0 ? `${tools.length} free` : 'Coming soon',
+    description: 'Free, no-login browser utilities for everyday workflows.',
   },
   {
-    index: '03',
-    title: 'Flat-Rate Pricing',
-    description:
-      'Clear, predictable plans that never tax your store as order volume grows.',
+    key: 'blog',
+    label: 'Blog',
+    href: '/blog',
+    meta: blogCount > 0 ? `${blogCount} posts` : 'Coming soon',
+    description: 'Practical notes on building, shipping, and product trade-offs.',
   },
 ];
 
@@ -78,19 +77,20 @@ const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
       class="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3 py-1 font-mono text-xs text-[var(--text-muted)]"
     >
       <span class="h-1.5 w-1.5 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
-      <span>{siteConfig.author} &middot; Independent Shopify Developer</span>
+      <span>{siteConfig.author} &middot; Independent Developer</span>
     </div>
 
     <h1 class="mt-6 text-4xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-[3.25rem] sm:leading-[1.08]">
-      Calm, practical Shopify apps&mdash;built and supported directly.
+      Building calm, practical software and small tools.
     </h1>
 
     <p class="mt-5 max-w-2xl text-lg leading-relaxed text-[var(--text-muted)]">
-      I&rsquo;m {siteConfig.author} ({siteConfig.name}). I design and ship focused
-      Shopify apps and practical tools that solve specific merchant problems&mdash;clear
-      docs, clean code, zero bloat.
+      Hi, I&rsquo;m {siteConfig.author} ({siteConfig.name}). I design, build, and
+      maintain focused software&mdash;currently shipping e-commerce apps and everyday
+      web utilities.
     </p>
 
+    <!-- Action + Link-in-Bio Social Icon Row -->
     <div class="mt-8 flex flex-wrap items-center gap-3">
       <a
         href="/apps"
@@ -103,37 +103,45 @@ const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
         href="/about"
         class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
       >
-        About {siteConfig.author}
+        About me
       </a>
+
+      <span class="mx-1 hidden h-5 w-px bg-[var(--border)] sm:block" aria-hidden="true"></span>
+
+      <div class="flex items-center gap-2" aria-label="Social links">
+        {
+          socialLinkItems.map((item) => (
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${item.label} (${item.handle})`}
+              title={`${item.label} (${item.handle})`}
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+            >
+              <SocialIcon name={item.key} class="h-4 w-4" />
+            </a>
+          ))
+        }
+        <a
+          href={`mailto:${siteConfig.supportEmail}`}
+          aria-label={`Email ${siteConfig.supportEmail}`}
+          title={`Email ${siteConfig.supportEmail}`}
+          class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
+        >
+          <SocialIcon name="mail" class="h-4 w-4" />
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- 3-Pillar Craft Strip -->
-  <section
-    aria-label="Engineering approach"
-    class="mt-14 grid gap-6 border-t border-[var(--border)] pt-8 sm:grid-cols-3"
-  >
-    {
-      pillars.map((pillar) => (
-        <div class="space-y-1.5">
-          <p class="font-mono text-[11px] font-medium tracking-wider text-[var(--accent)]">
-            {pillar.index} / {pillar.title.toUpperCase()}
-          </p>
-          <p class="text-sm leading-relaxed text-[var(--text-muted)]">
-            {pillar.description}
-          </p>
-        </div>
-      ))
-    }
-  </section>
-
-  <!-- Flagship App Showcase -->
+  <!-- Selected Work -->
   {
     flagshipApp && (
       <section class="mt-20">
         <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
           <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
-            Featured App
+            Selected Work
           </h2>
           <a
             href="/apps"
@@ -151,7 +159,10 @@ const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
           <div class="grid grid-cols-1 lg:grid-cols-12">
             <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
               <div>
-                <div class="flex flex-wrap items-center gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                    Shopify App
+                  </span>
                   <StatusBadge status={flagshipApp.data.status} />
                   {flagshipApp.data.version && (
                     <span class="font-mono text-xs text-[var(--text-muted)]">
@@ -229,7 +240,7 @@ const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
             </div>
 
             {flagshipApp.data.demo?.type === 'image' && (
-              <div class="flex items-center justify-center border-t border-[var(--border)] bg-[var(--surface-subtle)] p-4 sm:p-6 lg:col-span-6 lg:border-l lg:border-t-0">
+              <div class="stage-grid flex items-center justify-center border-t border-[var(--border)] p-4 sm:p-6 lg:col-span-6 lg:border-l lg:border-t-0">
                 <a
                   href={`/apps/${flagshipApp.id}`}
                   class="block w-full overflow-hidden rounded-lg border border-[var(--border)] bg-white transition-colors group-hover:border-[var(--accent)]/50"
@@ -281,68 +292,51 @@ const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
     )
   }
 
-  <!-- Conditional Tools Section (hidden until enabled with real tools) -->
-  {
-    showToolsSection && (
-      <section class="mt-20">
-        <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
-          <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
-            Free Tools
-          </h2>
-          <a
-            href="/tools"
-            class="font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
-          >
-            View all &rarr;
-          </a>
-        </div>
-        <div class="mt-6 grid gap-4 sm:grid-cols-2">
-          {tools.slice(0, 4).map((tool) => (
-            <a
-              href={`/tools/${tool.slug}`}
-              class="card-surface p-5 transition-colors hover:border-[var(--accent)]"
-            >
-              <p class="font-mono text-xs text-[var(--text-muted)]">{tool.category}</p>
-              <h3 class="mt-1.5 text-base font-semibold text-[var(--text)]">
-                {tool.name}
-              </h3>
-              <p class="mt-1.5 text-sm text-[var(--text-muted)]">{tool.description}</p>
-            </a>
-          ))}
-        </div>
-      </section>
-    )
-  }
+  <!-- Explore Site Directory -->
+  <section class="mt-20">
+    <div class="border-b border-[var(--border)] pb-4">
+      <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+        Explore taoships.com
+      </h2>
+    </div>
 
-  <!-- Conditional Blog Section (hidden until enabled with real posts) -->
-  {
-    showBlogSection && (
-      <section class="mt-20">
-        <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
-          <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">Writing</h2>
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+      {
+        sections.map((section) => (
           <a
-            href="/blog"
-            class="font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+            href={section.href}
+            class="card-surface group flex flex-col justify-between p-6 transition-colors hover:border-[var(--accent)]"
           >
-            View all &rarr;
-          </a>
-        </div>
-        <div class="card-surface mt-6 divide-y divide-[var(--border)] overflow-hidden">
-          {blogPosts.map((post) => (
-            <a
-              href={`/blog/${post.id}`}
-              class="block p-5 transition-colors hover:bg-[var(--surface-subtle)]"
-            >
-              <h3 class="text-base font-semibold text-[var(--text)]">
-                {post.data.title}
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] transition-colors group-hover:border-[var(--accent)]/40 group-hover:text-[var(--accent)]">
+                  <SocialIcon name={section.key} class="h-4 w-4" />
+                </span>
+                <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  {section.meta}
+                </span>
+              </div>
+              <h3 class="mt-5 text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                {section.label}
               </h3>
-              <p class="mt-1 text-sm text-[var(--text-muted)]">{post.data.description}</p>
-            </a>
-          ))}
-        </div>
-      </section>
-    )
-  }
+              <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                {section.description}
+              </p>
+            </div>
+            <div class="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-3.5 font-mono text-xs text-[var(--text-muted)]">
+              <span>{section.href}</span>
+              <span
+                aria-hidden="true"
+                class="transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]"
+              >
+                &rarr;
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
 
   <!-- Conditional Newsletter Section (hidden by default) -->
   {
@@ -352,54 +346,4 @@ const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
       </div>
     )
   }
-
-  <!-- Direct Channels -->
-  <section class="mt-20 border-t border-[var(--border)] pt-12">
-    <div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-      <div>
-        <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
-          Elsewhere
-        </h2>
-        <p class="mt-1.5 text-sm text-[var(--text-muted)]">
-          Follow what I&rsquo;m building or write directly to{' '}
-          <a
-            href={`mailto:${siteConfig.supportEmail}`}
-            class="font-mono text-[var(--accent)] hover:underline"
-          >
-            {siteConfig.supportEmail}
-          </a>
-          .
-        </p>
-      </div>
-    </div>
-
-    <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {
-        socialLinkItems.map((item) => (
-          <a
-            href={item.href}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="card-surface group flex items-center justify-between gap-3 p-4 transition-colors hover:border-[var(--accent)]"
-          >
-            <div class="flex items-center gap-3">
-              <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] transition-colors group-hover:border-[var(--accent)]/40 group-hover:text-[var(--accent)]">
-                <SocialIcon name={item.key} class="h-4 w-4" />
-              </span>
-              <div class="min-w-0">
-                <p class="text-sm font-medium text-[var(--text)]">{item.label}</p>
-                <p class="truncate font-mono text-xs text-[var(--text-muted)]">
-                  {item.handle}
-                </p>
-              </div>
-            </div>
-            <SocialIcon
-              name="external"
-              class="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]"
-            />
-          </a>
-        ))
-      }
-    </div>
-  </section>
 </StudioHubLayout>
