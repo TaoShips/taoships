@@ -1,0 +1,297 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import StatusBadge from '@/components/StatusBadge.astro';
+
+export interface Props {
+  items: CollectionEntry<'apps'>[];
+}
+
+const { items } = Astro.props;
+const hasMultiple = items.length > 1;
+const totalFormatted = String(items.length).padStart(2, '0');
+---
+
+{
+  items.length > 0 && (
+    <div
+      data-work-carousel
+      class="card-surface overflow-hidden"
+      tabindex={hasMultiple ? '0' : undefined}
+      aria-roledescription={hasMultiple ? 'carousel' : undefined}
+      aria-label="Featured work"
+    >
+      {items.map((item, index) => {
+        const hasCustomAccent = Boolean(
+          item.data.accentColor || item.data.accentColorDark,
+        );
+        const accentStyle = hasCustomAccent
+          ? [
+              item.data.accentColor ? `--app-accent-light: ${item.data.accentColor}` : '',
+              item.data.accentColorDark
+                ? `--app-accent-dark: ${item.data.accentColorDark}`
+                : '',
+            ]
+              .filter(Boolean)
+              .join('; ')
+          : undefined;
+
+        const slideNumber = String(index + 1).padStart(2, '0');
+
+        return (
+          <article
+            data-carousel-slide
+            data-app-accent={hasCustomAccent ? '' : undefined}
+            style={accentStyle}
+            aria-hidden={index === 0 ? 'false' : 'true'}
+            class:list={[
+              'group flex flex-col',
+              index === 0 ? '' : 'hidden',
+            ]}
+          >
+            <!-- Card Header Bar -->
+            <div class="flex items-center justify-between gap-2 border-b border-[var(--border)] px-4 py-3 sm:px-5">
+              <div class="flex min-w-0 flex-wrap items-center gap-2">
+                <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
+                  {item.data.category}
+                </span>
+                <StatusBadge status={item.data.status} />
+                {item.data.version && (
+                  <span class="font-mono text-[11px] text-[var(--text-muted)]">
+                    v{item.data.version}
+                  </span>
+                )}
+              </div>
+
+              {hasMultiple ? (
+                <div class="flex shrink-0 items-center gap-1.5">
+                  <span
+                    class="mr-1 font-mono text-[11px] tabular-nums text-[var(--text-muted)]"
+                    data-carousel-counter
+                  >
+                    {slideNumber} / {totalFormatted}
+                  </span>
+                  <button
+                    type="button"
+                    data-carousel-prev
+                    aria-label="Previous featured project"
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+                  >
+                    <svg
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    data-carousel-next
+                    aria-label="Next featured project"
+                    class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+                  >
+                    <svg
+                      class="h-3.5 w-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              ) : (
+                <a
+                  href="/apps"
+                  class="shrink-0 font-mono text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+                >
+                  All apps &rarr;
+                </a>
+              )}
+            </div>
+
+            <!-- Preview Stage -->
+            {item.data.demo?.type === 'image' && (
+              <div class="stage-grid border-b border-[var(--border)] p-3 sm:p-4">
+                <a
+                  href={`/apps/${item.id}`}
+                  class="block overflow-hidden rounded-lg border border-[var(--border)] bg-white transition-colors group-hover:border-[var(--accent)]/50"
+                >
+                  <img
+                    src={item.data.demo.src}
+                    alt={item.data.demo.alt ?? `${item.data.name} preview`}
+                    class="block w-full"
+                    loading="eager"
+                  />
+                </a>
+              </div>
+            )}
+
+            <!-- Card Footer Info -->
+            <div class="p-4 sm:p-5">
+              <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
+                <a
+                  href={`/apps/${item.id}`}
+                  class="transition-colors hover:text-[var(--accent)]"
+                >
+                  {item.data.name}
+                </a>
+              </h2>
+              <p class="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                {item.data.tagline}
+              </p>
+
+              <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <a
+                  href={`/apps/${item.id}`}
+                  class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  <span>Explore {item.data.shortName}</span>
+                  <span aria-hidden="true">&rarr;</span>
+                </a>
+                <div class="flex items-center gap-3.5 font-mono text-xs text-[var(--text-muted)]">
+                  <a
+                    href={`/apps/${item.id}/support`}
+                    class="transition-colors hover:text-[var(--text)]"
+                  >
+                    Support
+                  </a>
+                  <a
+                    href={`/apps/${item.id}/privacy`}
+                    class="transition-colors hover:text-[var(--text)]"
+                  >
+                    Privacy
+                  </a>
+                </div>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+
+      {hasMultiple && (
+        <div
+          class="flex items-center justify-center gap-2 border-t border-[var(--border)] bg-[var(--surface-subtle)]/50 px-4 py-2.5"
+          aria-label="Choose featured project"
+        >
+          {items.map((item, index) => (
+            <button
+              type="button"
+              data-carousel-dot={index}
+              aria-label={`Show ${item.data.shortName}`}
+              aria-current={index === 0 ? 'true' : 'false'}
+              class:list={[
+                'h-1.5 rounded-full transition-all',
+                index === 0
+                  ? 'w-5 bg-[var(--accent)]'
+                  : 'w-1.5 bg-[var(--border)] hover:bg-[var(--text-muted)]',
+              ]}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+<script>
+  function initCarousels() {
+    const carousels = document.querySelectorAll<HTMLElement>('[data-work-carousel]');
+    carousels.forEach((root) => {
+      if (root.dataset.carouselBound === 'true') return;
+      const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
+      if (slides.length <= 1) return;
+      root.dataset.carouselBound = 'true';
+
+      const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
+      const total = slides.length;
+      let current = 0;
+      let timer: number | undefined;
+
+      const prefersReducedMotion = window.matchMedia(
+        '(prefers-reduced-motion: reduce)',
+      ).matches;
+
+      const render = (nextIndex: number) => {
+        current = (nextIndex + total) % total;
+        slides.forEach((slide, idx) => {
+          const active = idx === current;
+          slide.classList.toggle('hidden', !active);
+          slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+        });
+        dots.forEach((dot, idx) => {
+          const active = idx === current;
+          dot.setAttribute('aria-current', active ? 'true' : 'false');
+          dot.classList.toggle('w-5', active);
+          dot.classList.toggle('bg-[var(--accent)]', active);
+          dot.classList.toggle('w-1.5', !active);
+          dot.classList.toggle('bg-[var(--border)]', !active);
+        });
+      };
+
+      const stopAuto = () => {
+        if (timer !== undefined) {
+          window.clearInterval(timer);
+          timer = undefined;
+        }
+      };
+
+      const startAuto = () => {
+        if (prefersReducedMotion) return;
+        stopAuto();
+        timer = window.setInterval(() => render(current + 1), 6000);
+      };
+
+      root.querySelectorAll('[data-carousel-prev]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          render(current - 1);
+          startAuto();
+        });
+      });
+
+      root.querySelectorAll('[data-carousel-next]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          render(current + 1);
+          startAuto();
+        });
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const target = Number(dot.dataset.carouselDot ?? '0');
+          render(target);
+          startAuto();
+        });
+      });
+
+      root.addEventListener('keydown', (event) => {
+        if (event.key === 'ArrowLeft') {
+          render(current - 1);
+          startAuto();
+        } else if (event.key === 'ArrowRight') {
+          render(current + 1);
+          startAuto();
+        }
+      });
+
+      root.addEventListener('mouseenter', stopAuto);
+      root.addEventListener('mouseleave', startAuto);
+      root.addEventListener('focusin', stopAuto);
+      root.addEventListener('focusout', startAuto);
+
+      startAuto();
+    });
+  }
+
+  initCarousels();
+  document.addEventListener('astro:after-swap', initCarousels);
+</script>
