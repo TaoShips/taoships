@@ -1,0 +1,118 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import EditorialProseLayout from '@/layouts/EditorialProseLayout.astro';
+import { siteConfig } from '@/config/site';
+import {
+  buildBreadcrumbNode,
+  buildFaqPageNode,
+  buildGraph,
+  buildWebPageNode,
+} from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({
+    params: { slug: app.id },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: CollectionEntry<'apps'>;
+}
+
+const { app } = Astro.props;
+const { data } = app;
+const slug = app.id;
+const appUrl = `/apps/${slug}`;
+const pageUrl = `/apps/${slug}/support`;
+const supportEmail = data.support.email ?? siteConfig.supportEmail;
+const faqs = data.support.faqs;
+
+const headings = [
+  { depth: 2, slug: 'contact', text: 'Contact support' },
+  ...(faqs.length > 0 ? [{ depth: 2, slug: 'faq', text: 'Frequently asked questions' }] : []),
+  { depth: 2, slug: 'related-links', text: 'Related links' },
+];
+
+const nodes = [
+  buildWebPageNode({
+    name: `${data.name} Support`,
+    description: `Help, FAQ, and support contact details for ${data.name} by ${siteConfig.name}.`,
+    url: pageUrl,
+    dateModified: data.dateModified,
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Apps', url: '/apps' },
+    { name: data.shortName, url: appUrl },
+    { name: 'Support', url: pageUrl },
+  ]),
+  ...(faqs.length > 0 ? [buildFaqPageNode(faqs)] : []),
+];
+
+const schema = buildGraph(nodes);
+---
+
+<EditorialProseLayout
+  title={`${data.shortName} Support — ${siteConfig.name}`}
+  description={`Support, response times, and frequently asked questions for ${data.name}.`}
+  canonical={pageUrl}
+  eyebrow={`${data.shortName} · Support`}
+  heading={`${data.name} Support`}
+  lead={data.support.intro ?? `Direct support and troubleshooting resources for ${data.name}.`}
+  dateModified={data.dateModified}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Apps', href: '/apps' },
+    { label: data.shortName, href: appUrl },
+    { label: 'Support' },
+  ]}
+  headings={headings}
+  schema={schema}
+>
+  <h2 id="contact">Contact support</h2>
+  <p class="answer-first">
+    Email <a href={`mailto:${supportEmail}`}>{supportEmail}</a> for help with{' '}
+    {data.shortName}. Typical response time: {data.support.responseSla}.
+  </p>
+  <p>
+    When writing in, include your Shopify store domain (<code>*.myshopify.com</code>)
+    and a short description of what you are trying to do so your question can be resolved
+    in as few replies as possible.
+  </p>
+
+  {
+    data.support.customNote && (
+      <p>{data.support.customNote}</p>
+    )
+  }
+
+  {
+    faqs.length > 0 && (
+      <>
+        <h2 id="faq">Frequently asked questions</h2>
+        <div class="not-prose mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          {faqs.map((faq) => (
+            <div class="p-5 sm:p-6">
+              <h3 class="text-sm font-semibold text-[var(--text)]">{faq.question}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                {faq.answer}
+              </p>
+            </div>
+          ))}
+        </div>
+      </>
+    )
+  }
+
+  <h2 id="related-links">Related links</h2>
+  <ul>
+    <li>
+      <a href={appUrl}>{data.name} overview</a>
+    </li>
+    <li>
+      <a href={`/apps/${slug}/privacy`}>Privacy Policy</a>
+    </li>
+  </ul>
+</EditorialProseLayout>

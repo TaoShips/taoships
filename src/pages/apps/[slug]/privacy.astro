@@ -1,0 +1,152 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import EditorialProseLayout from '@/layouts/EditorialProseLayout.astro';
+import { siteConfig } from '@/config/site';
+import { formatDateDisplay, formatDateIso } from '@/lib/dates';
+import {
+  buildBreadcrumbNode,
+  buildGraph,
+  buildWebPageNode,
+} from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({
+    params: { slug: app.id },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: CollectionEntry<'apps'>;
+}
+
+const { app } = Astro.props;
+const { data } = app;
+const slug = app.id;
+const appUrl = `/apps/${slug}`;
+const pageUrl = `/apps/${slug}/privacy`;
+const supportEmail = data.support.email ?? siteConfig.supportEmail;
+const effectiveDate = data.privacy.effectiveDate ?? data.datePublished;
+const lastUpdated = data.privacy.lastUpdated ?? data.dateModified;
+const hasDataTable = data.privacy.dataCollected.length > 0;
+
+const headings = data.privacy.customBody
+  ? []
+  : [
+      { depth: 2, slug: 'overview', text: 'Overview' },
+      ...(hasDataTable
+        ? [{ depth: 2, slug: 'information-handled', text: 'Information we handle' }]
+        : []),
+      { depth: 2, slug: 'retention-and-deletion', text: 'Data retention and deletion' },
+      { depth: 2, slug: 'your-rights', text: 'Privacy rights (GDPR & CCPA)' },
+      { depth: 2, slug: 'changes', text: 'Changes to this policy' },
+      { depth: 2, slug: 'contact', text: 'Contact' },
+    ];
+
+const schema = buildGraph([
+  buildWebPageNode({
+    name: `${data.name} Privacy Policy`,
+    description: `Privacy policy for ${data.name}, a Shopify app by ${siteConfig.name}.`,
+    url: pageUrl,
+    dateModified: lastUpdated,
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Apps', url: '/apps' },
+    { name: data.shortName, url: appUrl },
+    { name: 'Privacy Policy', url: pageUrl },
+  ]),
+]);
+---
+
+<EditorialProseLayout
+  title={`${data.shortName} Privacy Policy — ${siteConfig.name}`}
+  description={`How ${data.name} handles merchant and customer data.`}
+  canonical={pageUrl}
+  eyebrow={`${data.shortName} · Legal`}
+  heading={`${data.name} Privacy Policy`}
+  lead={`Effective ${formatDateDisplay(effectiveDate)}. Operated by ${siteConfig.name}.`}
+  dateModified={lastUpdated}
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Apps', href: '/apps' },
+    { label: data.shortName, href: appUrl },
+    { label: 'Privacy Policy' },
+  ]}
+  headings={headings}
+  schema={schema}
+>
+  {
+    data.privacy.customBody ? (
+      <div set:html={data.privacy.customBody} />
+    ) : (
+      <>
+        <h2 id="overview">Overview</h2>
+        <p class="answer-first">
+          {data.privacy.summary ??
+            `${data.name} handles only the minimum store data required to deliver its features and never sells merchant or customer information.`}
+        </p>
+        <p>
+          This policy explains how {siteConfig.name} (&ldquo;we&rdquo;, &ldquo;our&rdquo;)
+          handles information in connection with <strong>{data.name}</strong>. Policy
+          effective date:{' '}
+          <time datetime={formatDateIso(effectiveDate)}>
+            {formatDateDisplay(effectiveDate)}
+          </time>
+          .
+        </p>
+
+        {hasDataTable && (
+          <>
+            <h2 id="information-handled">Information we handle</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Data category</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.privacy.dataCollected.map((row) => (
+                  <tr>
+                    <td>{row.category}</td>
+                    <td>{row.purpose}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
+
+        <h2 id="retention-and-deletion">Data retention and deletion</h2>
+        <p>
+          {data.privacy.dataRetention ??
+            'Store configuration is kept only while the app remains installed. Uninstalling the app triggers deletion of store data in line with Shopify mandatory privacy webhooks.'}
+        </p>
+
+        <h2 id="your-rights">Privacy rights (GDPR &amp; CCPA)</h2>
+        <p>
+          Merchants and customers located in the EEA, UK, California, or other
+          jurisdictions with applicable privacy laws may request access to, correction of,
+          or deletion of personal data associated with their store by emailing{' '}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>.
+        </p>
+
+        <h2 id="changes">Changes to this policy</h2>
+        <p>
+          When {data.shortName} adds new features or changes Shopify API scopes, this page
+          will be updated with a revised date at the top before those changes take effect.
+        </p>
+
+        <h2 id="contact">Contact</h2>
+        <p>
+          For privacy questions or data deletion requests, contact{' '}
+          <a href={`mailto:${supportEmail}`}>{supportEmail}</a>. You can also visit the{' '}
+          <a href={`/apps/${slug}/support`}>{data.shortName} support page</a> or return to{' '}
+          <a href={appUrl}>{data.name}</a>.
+        </p>
+      </>
+    )
+  }
+</EditorialProseLayout>

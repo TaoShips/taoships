@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none" role="img" aria-label="TaoShips logo">
+  <rect x="2" y="2" width="28" height="28" rx="7" fill="#1D4ED8" />
+  <rect x="8" y="9" width="16" height="3.5" rx="1" fill="#FAFAFA" />
+  <rect x="14.25" y="14" width="3.5" height="9.5" rx="1" fill="#FAFAFA" />
+  <circle cx="21.75" cy="21.75" r="1.75" fill="#93C5FD" />
+</svg>

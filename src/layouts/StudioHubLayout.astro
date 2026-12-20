@@ -1,0 +1,13 @@
+---
+import BaseLayout, { type Props as BaseProps } from '@/layouts/BaseLayout.astro';
+
+export interface Props extends BaseProps {}
+
+const props = Astro.props;
+---
+
+<BaseLayout {...props}>
+  <div class="mx-auto max-w-5xl px-6 py-16 sm:py-24">
+    <slot />
+  </div>
+</BaseLayout>

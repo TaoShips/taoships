@@ -1,0 +1,214 @@
+---
+import { getCollection } from 'astro:content';
+import StudioHubLayout from '@/layouts/StudioHubLayout.astro';
+import StatusBadge from '@/components/StatusBadge.astro';
+import NewsletterForm from '@/components/NewsletterForm.astro';
+import { siteConfig, socialLinkItems } from '@/config/site';
+import { tools } from '@/data/tools';
+import { buildGraph, buildPersonNode, buildWebsiteNode } from '@/lib/schema';
+
+const apps = (await getCollection('apps')).sort(
+  (a, b) => b.data.dateModified.getTime() - a.data.dateModified.getTime(),
+);
+
+const blogPosts = siteConfig.features.showBlog
+  ? (await getCollection('blog', ({ data }) => !data.draft))
+      .sort((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime())
+      .slice(0, 3)
+  : [];
+
+const showToolsSection = siteConfig.features.showTools && tools.length > 0;
+const showBlogSection = siteConfig.features.showBlog && blogPosts.length > 0;
+const showNewsletterSection =
+  siteConfig.features.showNewsletter &&
+  siteConfig.newsletter.enabled &&
+  siteConfig.newsletter.actionUrl.trim().length > 0;
+
+const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
+---
+
+<StudioHubLayout
+  title={siteConfig.title}
+  description={siteConfig.description}
+  canonical="/"
+  schema={schema}
+>
+  <!-- Hero -->
+  <section class="max-w-3xl">
+    <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+      Independent Software Studio
+    </p>
+    <h1 class="mt-4 text-4xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.1]">
+      Focused Shopify apps, built calmly and maintained directly.
+    </h1>
+    <p class="mt-5 text-lg leading-relaxed text-[var(--text-muted)]">
+      {siteConfig.name} is the independent studio of {siteConfig.author}. I design
+      and ship straightforward Shopify apps and practical tools that solve specific
+      merchant problems without bloat.
+    </p>
+    <div class="mt-8 flex flex-wrap items-center gap-3">
+      <a
+        href="/apps"
+        class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+      >
+        Explore Apps
+      </a>
+      <a
+        href="/about"
+        class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+      >
+        About {siteConfig.author}
+      </a>
+    </div>
+  </section>
+
+  <!-- Apps -->
+  <section class="mt-20">
+    <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
+      <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">Apps</h2>
+      <a
+        href="/apps"
+        class="font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+      >
+        View all &rarr;
+      </a>
+    </div>
+
+    <div class="mt-6 grid gap-5 sm:grid-cols-2">
+      {
+        apps.map((app) => (
+          <a
+            href={`/apps/${app.id}`}
+            class="group flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 transition-colors hover:border-[var(--accent)]"
+          >
+            <div>
+              <div class="flex items-center justify-between gap-3">
+                <h3 class="text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                  {app.data.name}
+                </h3>
+                <StatusBadge status={app.data.status} />
+              </div>
+              <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                {app.data.tagline}
+              </p>
+            </div>
+            <div class="mt-6 flex items-center justify-between border-t border-[var(--border)] pt-4 font-mono text-xs text-[var(--text-muted)]">
+              <span>/apps/{app.id}</span>
+              <span class="transition-colors group-hover:text-[var(--accent)]">
+                View app &rarr;
+              </span>
+            </div>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <!-- Conditional Tools Section (hidden until enabled with real tools) -->
+  {
+    showToolsSection && (
+      <section class="mt-20">
+        <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
+            Free Tools
+          </h2>
+          <a
+            href="/tools"
+            class="font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+          >
+            View all &rarr;
+          </a>
+        </div>
+        <div class="mt-6 grid gap-4 sm:grid-cols-2">
+          {tools.slice(0, 4).map((tool) => (
+            <a
+              href={`/tools/${tool.slug}`}
+              class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 transition-colors hover:border-[var(--accent)]"
+            >
+              <p class="font-mono text-xs text-[var(--text-muted)]">{tool.category}</p>
+              <h3 class="mt-1.5 text-base font-semibold text-[var(--text)]">
+                {tool.name}
+              </h3>
+              <p class="mt-1.5 text-sm text-[var(--text-muted)]">{tool.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Conditional Blog Section (hidden until enabled with real posts) -->
+  {
+    showBlogSection && (
+      <section class="mt-20">
+        <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-4">
+          <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">Writing</h2>
+          <a
+            href="/blog"
+            class="font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+          >
+            View all &rarr;
+          </a>
+        </div>
+        <div class="mt-6 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+          {blogPosts.map((post) => (
+            <a
+              href={`/blog/${post.id}`}
+              class="block p-5 transition-colors hover:bg-[var(--surface-subtle)]"
+            >
+              <h3 class="text-base font-semibold text-[var(--text)]">
+                {post.data.title}
+              </h3>
+              <p class="mt-1 text-sm text-[var(--text-muted)]">{post.data.description}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Conditional Newsletter Section (hidden by default) -->
+  {
+    showNewsletterSection && (
+      <div class="mt-20">
+        <NewsletterForm />
+      </div>
+    )
+  }
+
+  <!-- Direct Channels (light Link-in-Bio layer) -->
+  <section class="mt-20 border-t border-[var(--border)] pt-12">
+    <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
+      <div>
+        <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
+          Elsewhere
+        </h2>
+        <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+          Follow product progress or send a direct note to{' '}
+          <a
+            href={`mailto:${siteConfig.supportEmail}`}
+            class="font-mono text-[var(--accent)] hover:underline"
+          >
+            {siteConfig.supportEmail}
+          </a>
+          .
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        {
+          socialLinkItems.map((item) => (
+            <a
+              href={item.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-xs text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+            >
+              <span>{item.label}</span>
+              <span class="text-[var(--text-muted)]">{item.handle}</span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</StudioHubLayout>

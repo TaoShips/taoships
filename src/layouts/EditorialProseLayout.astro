@@ -1,0 +1,92 @@
+---
+import BaseLayout, { type Props as BaseProps } from '@/layouts/BaseLayout.astro';
+import Breadcrumbs, { type BreadcrumbItem } from '@/components/Breadcrumbs.astro';
+import TableOfContents, { type TocHeading } from '@/components/TableOfContents.astro';
+import { formatDateDisplay, formatDateIso } from '@/lib/dates';
+
+export interface Props extends BaseProps {
+  heading: string;
+  lead?: string;
+  breadcrumbs?: BreadcrumbItem[];
+  datePublished?: Date;
+  dateModified?: Date;
+  headings?: TocHeading[];
+  eyebrow?: string;
+}
+
+const {
+  heading,
+  lead,
+  breadcrumbs,
+  datePublished,
+  dateModified,
+  headings = [],
+  eyebrow,
+  ...baseProps
+} = Astro.props;
+
+const hasToc = headings.some((h) => h.depth === 2 || h.depth === 3);
+---
+
+<BaseLayout {...baseProps}>
+  <div class="mx-auto max-w-5xl px-6 py-14 sm:py-20">
+    {breadcrumbs && <Breadcrumbs items={breadcrumbs} />}
+
+    <div
+      class:list={[
+        'grid gap-12',
+        hasToc ? 'lg:grid-cols-[minmax(0,68ch)_220px]' : 'max-w-2xl',
+      ]}
+    >
+      <article class="min-w-0 max-w-2xl">
+        <header class="border-b border-[var(--border)] pb-8">
+          {
+            eyebrow && (
+              <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+                {eyebrow}
+              </p>
+            )
+          }
+          <h1 class="mt-2 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+            {heading}
+          </h1>
+          {
+            lead && (
+              <p class="mt-4 text-base leading-relaxed text-[var(--text-muted)]">
+                {lead}
+              </p>
+            )
+          }
+          {
+            (datePublished || dateModified) && (
+              <div class="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-xs text-[var(--text-muted)]">
+                {datePublished && (
+                  <span>
+                    Published{' '}
+                    <time datetime={formatDateIso(datePublished)}>
+                      {formatDateDisplay(datePublished)}
+                    </time>
+                  </span>
+                )}
+                {dateModified && (
+                  <span>
+                    Updated{' '}
+                    <time datetime={formatDateIso(dateModified)}>
+                      {formatDateDisplay(dateModified)}
+                    </time>
+                  </span>
+                )}
+              </div>
+            )
+          }
+        </header>
+
+        <div class="prose editorial-prose mt-8 max-w-none">
+          <slot />
+        </div>
+      </article>
+
+      {hasToc && <TableOfContents headings={headings} />}
+    </div>
+  </div>
+</BaseLayout>

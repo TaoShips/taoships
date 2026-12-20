@@ -1,0 +1,28 @@
+---
+export interface Props {
+  status: 'live' | 'building' | 'beta' | 'graduated';
+}
+
+const { status } = Astro.props;
+
+const labels: Record<Props['status'], string> = {
+  live: 'Live',
+  building: 'Building',
+  beta: 'Beta',
+  graduated: 'Graduated',
+};
+
+const dotClasses: Record<Props['status'], string> = {
+  live: 'bg-[var(--accent)]',
+  building: 'bg-[var(--text-muted)]',
+  beta: 'bg-[var(--accent)]',
+  graduated: 'bg-[var(--text-muted)]',
+};
+---
+
+<span
+  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--text)]"
+>
+  <span class:list={['h-1.5 w-1.5 rounded-full', dotClasses[status]]} aria-hidden="true"></span>
+  {labels[status]}
+</span>

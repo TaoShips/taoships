@@ -1,0 +1,288 @@
+---
+import BaseLayout, { type Props as BaseProps } from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import StatusBadge from '@/components/StatusBadge.astro';
+import MediaFrame from '@/components/MediaFrame.astro';
+import { formatDateDisplay, formatDateIso } from '@/lib/dates';
+import { siteConfig } from '@/config/site';
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props extends BaseProps {
+  app: CollectionEntry<'apps'>;
+}
+
+const { app, ...baseProps } = Astro.props;
+const { data } = app;
+const slug = app.id;
+const supportHref = `/apps/${slug}/support`;
+const privacyHref = `/apps/${slug}/privacy`;
+const supportEmail = data.support.email ?? siteConfig.supportEmail;
+
+const hasCustomAccent = Boolean(data.accentColor || data.accentColorDark);
+const accentStyle = hasCustomAccent
+  ? [
+      data.accentColor ? `--app-accent-light: ${data.accentColor}` : '',
+      data.accentColorDark ? `--app-accent-dark: ${data.accentColorDark}` : '',
+    ]
+      .filter(Boolean)
+      .join('; ')
+  : undefined;
+
+const hasShopifyUrl = data.shopifyUrl.trim().length > 0;
+const hasBody = Boolean(Astro.slots.has('default'));
+---
+
+<BaseLayout {...baseProps}>
+  <div
+    data-app-accent={hasCustomAccent ? '' : undefined}
+    style={accentStyle}
+    class="mx-auto max-w-6xl px-6 py-14 sm:py-20"
+  >
+    <Breadcrumbs
+      items={[
+        { label: 'Home', href: '/' },
+        { label: 'Apps', href: '/apps' },
+        { label: data.shortName },
+      ]}
+    />
+
+    <!-- Hero -->
+    <section class="max-w-3xl">
+      <div class="flex flex-wrap items-center gap-3">
+        <StatusBadge status={data.status} />
+        {
+          data.version && (
+            <span class="font-mono text-xs text-[var(--text-muted)]">
+              v{data.version}
+            </span>
+          )
+        }
+        <span class="font-mono text-xs text-[var(--text-muted)]">
+          Updated{' '}
+          <time datetime={formatDateIso(data.dateModified)}>
+            {formatDateDisplay(data.dateModified)}
+          </time>
+        </span>
+      </div>
+
+      <h1 class="mt-5 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-5xl sm:leading-[1.12]">
+        {data.name}
+      </h1>
+      <p class="mt-4 text-lg leading-relaxed text-[var(--text-muted)]">
+        {data.tagline}
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        {
+          hasShopifyUrl ? (
+            <a
+              href={data.shopifyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              Install on Shopify
+            </a>
+          ) : (
+            <span
+              aria-disabled="true"
+              class="inline-flex cursor-not-allowed items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--text-muted)]"
+            >
+              Coming Soon on Shopify App Store
+            </span>
+          )
+        }
+        <a
+          href={supportHref}
+          class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+        >
+          Contact Support
+        </a>
+      </div>
+
+      {
+        data.pricingSummary && (
+          <p class="mt-4 font-mono text-xs text-[var(--text-muted)]">
+            {data.pricingSummary}
+          </p>
+        )
+      }
+    </section>
+
+    <!-- Highlights -->
+    {
+      data.highlights.length > 0 && (
+        <section class="mt-10 grid gap-3 sm:grid-cols-3">
+          {data.highlights.map((item) => (
+            <div class="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm text-[var(--text)]">
+              {item}
+            </div>
+          ))}
+        </section>
+      )
+    }
+
+    <!-- Demo / MediaFrame -->
+    {
+      data.demo && (
+        <section class="mt-14">
+          <MediaFrame title={data.name} caption={data.demo.caption}>
+            {data.demo.type === 'image' && (
+              <img
+                src={data.demo.src}
+                alt={data.demo.alt ?? `${data.name} preview`}
+                class="block w-full"
+                loading="eager"
+              />
+            )}
+            {data.demo.type === 'video' && (
+              <video
+                src={data.demo.src}
+                controls
+                playsinline
+                preload="metadata"
+                class="block w-full"
+              />
+            )}
+            {data.demo.type === 'iframe' && (
+              <div class="relative aspect-video w-full">
+                <iframe
+                  src={data.demo.src}
+                  title={data.demo.alt ?? `${data.name} interactive demo`}
+                  loading="lazy"
+                  allowfullscreen
+                  class="h-full w-full border-0"
+                />
+              </div>
+            )}
+          </MediaFrame>
+        </section>
+      )
+    }
+
+    <!-- Features -->
+    {
+      data.features.length > 0 && (
+        <section class="mt-16">
+          <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            Key features
+          </h2>
+          <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {data.features.map((feature) => (
+              <article class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                <h3 class="text-base font-semibold tracking-tight text-[var(--text)]">
+                  {feature.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {feature.description}
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Optional rich MDX body -->
+    {
+      hasBody && (
+        <section class="mt-16">
+          <div class="prose editorial-prose max-w-3xl">
+            <slot />
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Testimonials -->
+    {
+      data.testimonials.length > 0 && (
+        <section class="mt-16">
+          <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            Merchant feedback
+          </h2>
+          <div class="mt-6 grid gap-5 sm:grid-cols-2">
+            {data.testimonials.map((item) => (
+              <figure class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+                <blockquote class="text-sm leading-relaxed text-[var(--text)]">
+                  &ldquo;{item.quote}&rdquo;
+                </blockquote>
+                <figcaption class="mt-4 font-mono text-xs text-[var(--text-muted)]">
+                  {item.author}
+                  {item.store ? ` · ${item.store}` : ''}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- FAQ preview -->
+    {
+      data.support.faqs.length > 0 && (
+        <section class="mt-16 max-w-3xl">
+          <div class="flex items-baseline justify-between gap-4">
+            <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+              Frequently asked questions
+            </h2>
+            <a
+              href={supportHref}
+              class="shrink-0 font-mono text-xs text-[var(--accent)] hover:underline"
+            >
+              View support page &rarr;
+            </a>
+          </div>
+          <div class="mt-6 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+            {data.support.faqs.slice(0, 4).map((faq) => (
+              <div class="p-6">
+                <h3 class="text-sm font-semibold text-[var(--text)]">{faq.question}</h3>
+                <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {faq.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Support & Compliance Footer Block -->
+    <section
+      aria-label="App support and legal documentation"
+      class="mt-16 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+    >
+      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+        <div>
+          <p class="font-mono text-xs uppercase tracking-wider text-[var(--text-muted)]">
+            Documentation &amp; Compliance
+          </p>
+          <p class="mt-1.5 text-sm text-[var(--text-muted)]">
+            Questions about {data.shortName}? Email{' '}
+            <a
+              href={`mailto:${supportEmail}`}
+              class="font-mono text-[var(--accent)] hover:underline"
+            >
+              {supportEmail}
+            </a>{' '}
+            &middot; {data.support.responseSla}.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a
+            href={supportHref}
+            class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+          >
+            Support &amp; FAQ
+          </a>
+          <a
+            href={privacyHref}
+            class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+          >
+            Privacy Policy
+          </a>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

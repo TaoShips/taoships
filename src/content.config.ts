@@ -1,0 +1,96 @@
+import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
+
+const apps = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/apps' }),
+  schema: z.object({
+    name: z.string(),
+    shortName: z.string(),
+    tagline: z.string(),
+    description: z.string(),
+    status: z.enum(['live', 'building', 'beta', 'graduated']),
+    version: z.string().optional(),
+    shopifyUrl: z.string().url().or(z.literal('')).default(''),
+    graduatedUrl: z.string().url().or(z.literal('')).optional(),
+    accentColor: z.string().optional(),
+    accentColorDark: z.string().optional(),
+    ogImage: z.string().optional(),
+    datePublished: z.coerce.date(),
+    dateModified: z.coerce.date(),
+    pricingSummary: z.string().optional(),
+    highlights: z.array(z.string()).default([]),
+    features: z
+      .array(
+        z.object({
+          title: z.string(),
+          description: z.string(),
+        }),
+      )
+      .default([]),
+    demo: z
+      .object({
+        type: z.enum(['image', 'iframe', 'video']),
+        src: z.string(),
+        alt: z.string().optional(),
+        caption: z.string().optional(),
+      })
+      .optional(),
+    testimonials: z
+      .array(
+        z.object({
+          quote: z.string(),
+          author: z.string(),
+          store: z.string().optional(),
+        }),
+      )
+      .default([]),
+    support: z
+      .object({
+        email: z.string().email().optional(),
+        responseSla: z.string().default('Within 24 business hours'),
+        intro: z.string().optional(),
+        customNote: z.string().optional(),
+        faqs: z
+          .array(
+            z.object({
+              question: z.string(),
+              answer: z.string(),
+            }),
+          )
+          .default([]),
+      })
+      .default({}),
+    privacy: z
+      .object({
+        effectiveDate: z.coerce.date().optional(),
+        lastUpdated: z.coerce.date().optional(),
+        summary: z.string().optional(),
+        dataCollected: z
+          .array(
+            z.object({
+              category: z.string(),
+              purpose: z.string(),
+            }),
+          )
+          .default([]),
+        dataRetention: z.string().optional(),
+        customBody: z.string().optional(),
+      })
+      .default({}),
+  }),
+});
+
+const blog = defineCollection({
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/blog' }),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    datePublished: z.coerce.date(),
+    dateModified: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(false),
+    ogImage: z.string().optional(),
+  }),
+});
+
+export const collections = { apps, blog };

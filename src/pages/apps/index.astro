@@ -1,0 +1,97 @@
+---
+import { getCollection } from 'astro:content';
+import StudioHubLayout from '@/layouts/StudioHubLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import StatusBadge from '@/components/StatusBadge.astro';
+import { siteConfig } from '@/config/site';
+import {
+  buildBreadcrumbNode,
+  buildGraph,
+  buildWebPageNode,
+} from '@/lib/schema';
+
+const apps = (await getCollection('apps')).sort(
+  (a, b) => b.data.dateModified.getTime() - a.data.dateModified.getTime(),
+);
+
+const schema = buildGraph([
+  buildWebPageNode({
+    name: `Apps — ${siteConfig.name}`,
+    description: `Shopify apps built and maintained by ${siteConfig.name}.`,
+    url: '/apps',
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Apps', url: '/apps' },
+  ]),
+]);
+---
+
+<StudioHubLayout
+  title={`Apps — ${siteConfig.name}`}
+  description={`Shopify apps built and maintained by ${siteConfig.name}, including documentation, support, and privacy pages.`}
+  canonical="/apps"
+  schema={schema}
+>
+  <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Apps' }]} />
+
+  <header class="max-w-2xl">
+    <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+      Product Index
+    </p>
+    <h1 class="mt-3 text-3xl font-semibold tracking-tight text-[var(--text)] sm:text-4xl">
+      Shopify Apps
+    </h1>
+    <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
+      Every app includes its own overview, support FAQ, and privacy policy page.
+    </p>
+  </header>
+
+  <section class="mt-10 grid gap-5 sm:grid-cols-2">
+    {
+      apps.map((app) => (
+        <article class="flex flex-col justify-between rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6">
+          <div>
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
+                <a
+                  href={`/apps/${app.id}`}
+                  class="transition-colors hover:text-[var(--accent)]"
+                >
+                  {app.data.name}
+                </a>
+              </h2>
+              <StatusBadge status={app.data.status} />
+            </div>
+            <p class="mt-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+              {app.data.tagline}
+            </p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border)] pt-4 text-xs">
+            <a
+              href={`/apps/${app.id}`}
+              class="font-medium text-[var(--accent)] hover:underline"
+            >
+              Overview &rarr;
+            </a>
+            <div class="flex items-center gap-4 font-mono text-[var(--text-muted)]">
+              <a
+                href={`/apps/${app.id}/support`}
+                class="transition-colors hover:text-[var(--text)]"
+              >
+                Support
+              </a>
+              <a
+                href={`/apps/${app.id}/privacy`}
+                class="transition-colors hover:text-[var(--text)]"
+              >
+                Privacy
+              </a>
+            </div>
+          </div>
+        </article>
+      ))
+    }
+  </section>
+</StudioHubLayout>

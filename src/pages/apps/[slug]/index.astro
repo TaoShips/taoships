@@ -1,0 +1,46 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import AppLandingLayout from '@/layouts/AppLandingLayout.astro';
+import {
+  buildBreadcrumbNode,
+  buildGraph,
+  buildSoftwareApplicationNode,
+} from '@/lib/schema';
+
+export async function getStaticPaths() {
+  const apps = await getCollection('apps');
+  return apps.map((app) => ({
+    params: { slug: app.id },
+    props: { app },
+  }));
+}
+
+interface Props {
+  app: CollectionEntry<'apps'>;
+}
+
+const { app } = Astro.props;
+const { Content } = await render(app);
+const hasBody = Boolean(app.body && app.body.trim().length > 0);
+const pageUrl = `/apps/${app.id}`;
+
+const schema = buildGraph([
+  buildSoftwareApplicationNode(app, pageUrl),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Apps', url: '/apps' },
+    { name: app.data.shortName, url: pageUrl },
+  ]),
+]);
+---
+
+<AppLandingLayout
+  app={app}
+  title={`${app.data.name}`}
+  description={app.data.description}
+  canonical={pageUrl}
+  ogImage={app.data.ogImage}
+  schema={schema}
+>
+  {hasBody && <Content />}
+</AppLandingLayout>

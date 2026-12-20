@@ -1,0 +1,41 @@
+---
+export interface Props {
+  title?: string;
+  caption?: string;
+  class?: string;
+}
+
+const { title, caption, class: className = '' } = Astro.props;
+---
+
+<figure class:list={['space-y-2.5', className]}>
+  <div
+    class="overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]"
+  >
+    {
+      title && (
+        <div class="flex items-center justify-between border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="h-2.5 w-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]" />
+            <span class="h-2.5 w-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]" />
+            <span class="h-2.5 w-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)]" />
+          </div>
+          <span class="font-mono text-xs text-[var(--text-muted)]">{title}</span>
+          <span class="w-10" aria-hidden="true" />
+        </div>
+      )
+    }
+    <div class="p-2 sm:p-3">
+      <div class="overflow-hidden rounded-lg border border-[var(--border)] bg-white">
+        <slot />
+      </div>
+    </div>
+  </div>
+  {
+    caption && (
+      <figcaption class="text-center font-mono text-xs text-[var(--text-muted)]">
+        {caption}
+      </figcaption>
+    )
+  }
+</figure>

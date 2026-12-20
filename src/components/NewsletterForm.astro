@@ -1,0 +1,56 @@
+---
+import { siteConfig } from '@/config/site';
+
+export interface Props {
+  heading?: string;
+  description?: string;
+}
+
+const {
+  heading = siteConfig.newsletter.heading,
+  description = siteConfig.newsletter.description,
+} = Astro.props;
+
+const canRender =
+  siteConfig.features.showNewsletter &&
+  siteConfig.newsletter.enabled &&
+  siteConfig.newsletter.actionUrl.trim().length > 0;
+---
+
+{
+  canRender && (
+    <section
+      aria-label="Newsletter signup"
+      class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-8"
+    >
+      <div class="max-w-xl">
+        <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">{heading}</h2>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{description}</p>
+        <form
+          action={siteConfig.newsletter.actionUrl}
+          method="post"
+          class="mt-5 flex flex-col gap-2.5 sm:flex-row"
+        >
+          <label class="sr-only" for="newsletter-email">
+            Email address
+          </label>
+          <input
+            id="newsletter-email"
+            type="email"
+            name={siteConfig.newsletter.emailFieldName}
+            required
+            autocomplete="email"
+            placeholder="you@store.com"
+            class="flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          />
+          <button
+            type="submit"
+            class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+          >
+            {siteConfig.newsletter.buttonLabel}
+          </button>
+        </form>
+      </div>
+    </section>
+  )
+}

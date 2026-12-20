@@ -1,0 +1,3 @@
+# Cloudflare Pages 301 graduation redirects
+# When an app graduates to its own standalone domain, uncomment and update:
+# /apps/fitgrid/*  https://fitgrid.app/:splat  301

@@ -1,0 +1,33 @@
+---
+export interface Props {
+  title: string;
+  description: string;
+  ctaLabel: string;
+  href: string;
+  eyebrow?: string;
+}
+
+const {
+  title,
+  description,
+  ctaLabel,
+  href,
+  eyebrow = 'Related App',
+} = Astro.props;
+---
+
+<aside class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7">
+  <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+    <div class="max-w-xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">{eyebrow}</p>
+      <h3 class="mt-1.5 text-lg font-semibold tracking-tight text-[var(--text)]">{title}</h3>
+      <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{description}</p>
+    </div>
+    <a
+      href={href}
+      class="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+    >
+      {ctaLabel}
+    </a>
+  </div>
+</aside>
