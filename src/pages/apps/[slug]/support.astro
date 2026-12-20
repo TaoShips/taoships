@@ -27,10 +27,12 @@ const slug = app.id;
 const appUrl = `/apps/${slug}`;
 const pageUrl = `/apps/${slug}/support`;
 const supportEmail = data.support.email ?? siteConfig.supportEmail;
+const setupSteps = data.support.setupSteps;
 const faqs = data.support.faqs;
 
 const headings = [
   { depth: 2, slug: 'contact', text: 'Contact support' },
+  ...(setupSteps.length > 0 ? [{ depth: 2, slug: 'quick-setup', text: 'Quick setup' }] : []),
   ...(faqs.length > 0 ? [{ depth: 2, slug: 'faq', text: 'Frequently asked questions' }] : []),
   { depth: 2, slug: 'related-links', text: 'Related links' },
 ];
@@ -85,6 +87,21 @@ const schema = buildGraph(nodes);
   {
     data.support.customNote && (
       <p>{data.support.customNote}</p>
+    )
+  }
+
+  {
+    setupSteps.length > 0 && (
+      <>
+        <h2 id="quick-setup">Quick setup</h2>
+        <ol>
+          {setupSteps.map((step) => (
+            <li>
+              <strong>{step.title}:</strong> {step.description}
+            </li>
+          ))}
+        </ol>
+      </>
     )
   }
 

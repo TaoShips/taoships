@@ -1,3 +1,7 @@
+# Short-link redirects for FitGrid
+/fitgrid  /apps/fitgrid  301
+/fitgrid/*  /apps/fitgrid/:splat  301
+
 # Cloudflare Pages 301 graduation redirects
 # When an app graduates to its own standalone domain, uncomment and update:
 # /apps/fitgrid/*  https://fitgrid.app/:splat  301

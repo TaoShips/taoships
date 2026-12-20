@@ -30,6 +30,8 @@ const supportEmail = data.support.email ?? siteConfig.supportEmail;
 const effectiveDate = data.privacy.effectiveDate ?? data.datePublished;
 const lastUpdated = data.privacy.lastUpdated ?? data.dateModified;
 const hasDataTable = data.privacy.dataCollected.length > 0;
+const extraSections = data.privacy.sections;
+const hasCustomRetention = extraSections.some((s) => s.id === 'retention-and-deletion');
 
 const headings = data.privacy.customBody
   ? []
@@ -38,7 +40,14 @@ const headings = data.privacy.customBody
       ...(hasDataTable
         ? [{ depth: 2, slug: 'information-handled', text: 'Information we handle' }]
         : []),
-      { depth: 2, slug: 'retention-and-deletion', text: 'Data retention and deletion' },
+      ...extraSections.map((section) => ({
+        depth: 2,
+        slug: section.id,
+        text: section.title,
+      })),
+      ...(hasCustomRetention
+        ? []
+        : [{ depth: 2, slug: 'retention-and-deletion', text: 'Data retention and deletion' }]),
       { depth: 2, slug: 'your-rights', text: 'Privacy rights (GDPR & CCPA)' },
       { depth: 2, slug: 'changes', text: 'Changes to this policy' },
       { depth: 2, slug: 'contact', text: 'Contact' },
@@ -119,11 +128,40 @@ const schema = buildGraph([
           </>
         )}
 
-        <h2 id="retention-and-deletion">Data retention and deletion</h2>
-        <p>
-          {data.privacy.dataRetention ??
-            'Store configuration is kept only while the app remains installed. Uninstalling the app triggers deletion of store data in line with Shopify mandatory privacy webhooks.'}
-        </p>
+        {extraSections.map((section) => (
+          <>
+            <h2 id={section.id}>{section.title}</h2>
+            {section.summary && <p class="answer-first">{section.summary}</p>}
+            {section.paragraphs.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+            {section.bullets.length > 0 && (
+              <ul>
+                {section.bullets.map((bullet) => (
+                  <li>
+                    {bullet.label ? (
+                      <>
+                        <strong>{bullet.label}:</strong> {bullet.text}
+                      </>
+                    ) : (
+                      bullet.text
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        ))}
+
+        {!hasCustomRetention && (
+          <>
+            <h2 id="retention-and-deletion">Data retention and deletion</h2>
+            <p>
+              {data.privacy.dataRetention ??
+                'Store configuration is kept only while the app remains installed. Uninstalling the app triggers deletion of store data in line with Shopify mandatory privacy webhooks.'}
+            </p>
+          </>
+        )}
 
         <h2 id="your-rights">Privacy rights (GDPR &amp; CCPA)</h2>
         <p>

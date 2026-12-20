@@ -27,6 +27,28 @@ const apps = defineCollection({
         }),
       )
       .default([]),
+    screenshots: z
+      .array(
+        z.object({
+          title: z.string(),
+          caption: z.string(),
+          src: z.string(),
+          alt: z.string(),
+        }),
+      )
+      .default([]),
+    plans: z
+      .array(
+        z.object({
+          name: z.string(),
+          price: z.string(),
+          annualPrice: z.string().optional(),
+          summary: z.string(),
+          badge: z.string().optional(),
+          features: z.array(z.string()).default([]),
+        }),
+      )
+      .default([]),
     demo: z
       .object({
         type: z.enum(['image', 'iframe', 'video']),
@@ -50,6 +72,14 @@ const apps = defineCollection({
         responseSla: z.string().default('Within 24 business hours'),
         intro: z.string().optional(),
         customNote: z.string().optional(),
+        setupSteps: z
+          .array(
+            z.object({
+              title: z.string(),
+              description: z.string(),
+            }),
+          )
+          .default([]),
         faqs: z
           .array(
             z.object({
@@ -74,6 +104,24 @@ const apps = defineCollection({
           )
           .default([]),
         dataRetention: z.string().optional(),
+        sections: z
+          .array(
+            z.object({
+              id: z.string(),
+              title: z.string(),
+              summary: z.string().optional(),
+              paragraphs: z.array(z.string()).default([]),
+              bullets: z
+                .array(
+                  z.object({
+                    label: z.string().optional(),
+                    text: z.string(),
+                  }),
+                )
+                .default([]),
+            }),
+          )
+          .default([]),
         customBody: z.string().optional(),
       })
       .default({}),
