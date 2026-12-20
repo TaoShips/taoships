@@ -1,5 +1,6 @@
 ---
 import EditorialProseLayout from '@/layouts/EditorialProseLayout.astro';
+import SocialIcon from '@/components/SocialIcon.astro';
 import { siteConfig, socialLinkItems } from '@/config/site';
 import {
   buildBreadcrumbNode,
@@ -9,7 +10,7 @@ import {
 } from '@/lib/schema';
 
 const headings = [
-  { depth: 2, slug: 'principles', text: 'Working principles' },
+  { depth: 2, slug: 'principles', text: 'How I build' },
   { depth: 2, slug: 'support-and-reliability', text: 'Support and reliability' },
   { depth: 2, slug: 'official-channels', text: 'Official channels' },
 ];
@@ -26,34 +27,36 @@ const schema = buildGraph([
 
 <EditorialProseLayout
   title={`About ${siteConfig.author} — ${siteConfig.name}`}
-  description={`About ${siteConfig.name}, an independent software studio run by ${siteConfig.author} focused on calm, practical Shopify apps.`}
+  description={`I am ${siteConfig.author} (${siteConfig.name}), an independent developer focused on calm, practical Shopify apps and merchant tools.`}
   canonical="/about"
   eyebrow="About"
-  heading={`About ${siteConfig.name}`}
-  lead={`An independent software studio run by ${siteConfig.author}, focused on straightforward Shopify apps and merchant tools.`}
+  heading={`Hi, I'm ${siteConfig.author}`}
+  lead={`I build and maintain focused Shopify apps and practical tools under the name ${siteConfig.name}.`}
   breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'About' }]}
   headings={headings}
   schema={schema}
 >
   <p>
-    {siteConfig.name} exists to ship focused software for Shopify merchants. Instead of
-    chasing bloated all-in-one suites, each app is scoped around a clear job, designed to
-    stay out of the way of your storefront, and documented transparently.
+    {siteConfig.name} is my personal handle for shipping straightforward software for
+    Shopify merchants. Instead of bloated all-in-one suites, I scope each app around one
+    clear job, keep storefront code lightweight, and document how everything works
+    plainly.
   </p>
 
-  <h2 id="principles">Working principles</h2>
+  <h2 id="principles">How I build</h2>
   <p class="answer-first">
-    Every product built under {siteConfig.name} prioritizes speed, clear documentation,
-    and predictable maintenance over flashy features.
+    Every app I ship under {siteConfig.name} prioritizes storefront speed, transparent
+    documentation, and predictable maintenance over flashy features.
   </p>
   <ul>
     <li>
-      <strong>Minimal footprint.</strong> Storefront code stays lightweight so merchant
-      themes remain fast and easy to maintain.
+      <strong>Minimal footprint.</strong> Storefront blocks stay lean and avoid editing
+      your theme&rsquo;s Liquid source files, so stores remain fast and clean to
+      uninstall.
     </li>
     <li>
-      <strong>Clear scope.</strong> Each app solves one concrete workflow well, with plain
-      pricing and honest documentation.
+      <strong>Clear scope.</strong> Each app solves one concrete merchant workflow well,
+      with flat-rate pricing and honest documentation.
     </li>
     <li>
       <strong>Isolated infrastructure.</strong> This static site serves documentation,
@@ -64,26 +67,27 @@ const schema = buildGraph([
 
   <h2 id="support-and-reliability">Support and reliability</h2>
   <p class="answer-first">
-    Merchants speak directly with the builder. Questions and support requests sent to{' '}
+    You talk directly with me. Questions and support requests sent to{' '}
     <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a> are
     answered within 24 business hours.
   </p>
   <p>
-    Every app listed on this site includes dedicated support and privacy policy pages
-    under its own URL (for example, <code>/apps/[app]/support</code> and{' '}
-    <code>/apps/[app]/privacy</code>), updated whenever product scope or data handling
-    changes.
+    Every app listed here includes dedicated support and privacy policy pages under its
+    own URL (for example, <code>/apps/[app]/support</code> and{' '}
+    <code>/apps/[app]/privacy</code>), updated whenever features or data handling change.
   </p>
 
   <h2 id="official-channels">Official channels</h2>
   <p class="answer-first">
-    The links below are the official accounts associated with {siteConfig.name} and{' '}
-    {siteConfig.author}.
+    These are the official accounts I use for {siteConfig.name}.
   </p>
-  <div class="not-prose mt-4 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+  <div class="not-prose card-surface mt-4 overflow-hidden">
     <ul class="divide-y divide-[var(--border)]">
       <li class="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-        <span class="font-medium text-[var(--text)]">Support Email</span>
+        <span class="inline-flex items-center gap-2.5 font-medium text-[var(--text)]">
+          <SocialIcon name="mail" class="h-4 w-4 text-[var(--text-muted)]" />
+          <span>Support Email</span>
+        </span>
         <a
           href={`mailto:${siteConfig.supportEmail}`}
           class="font-mono text-xs text-[var(--accent)] hover:underline"
@@ -94,14 +98,18 @@ const schema = buildGraph([
       {
         socialLinkItems.map((item) => (
           <li class="flex items-center justify-between gap-4 px-5 py-3.5 text-sm">
-            <span class="font-medium text-[var(--text)]">{item.label}</span>
+            <span class="inline-flex items-center gap-2.5 font-medium text-[var(--text)]">
+              <SocialIcon name={item.key} class="h-4 w-4 text-[var(--text-muted)]" />
+              <span>{item.label}</span>
+            </span>
             <a
               href={item.href}
               target="_blank"
               rel="noopener noreferrer"
-              class="font-mono text-xs text-[var(--accent)] hover:underline"
+              class="inline-flex items-center gap-1 font-mono text-xs text-[var(--accent)] hover:underline"
             >
-              {item.handle} &nearr;
+              <span>{item.handle}</span>
+              <SocialIcon name="external" class="h-3 w-3" />
             </a>
           </li>
         ))

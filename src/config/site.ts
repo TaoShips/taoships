@@ -53,9 +53,9 @@ export const siteConfig: SiteConfig = {
   author: 'Tao',
   url: 'https://taoships.com',
   locale: 'en-US',
-  title: 'TaoShips — Independent Shopify Apps & Practical Tools',
+  title: 'TaoShips — Shopify Apps & Practical Tools by Tao',
   description:
-    'Independent software studio by Tao building calm, practical Shopify apps and merchant tools.',
+    'I am Tao (TaoShips), an independent developer building calm, practical Shopify apps and merchant tools.',
   supportEmail: 'support@taoships.com',
   contactEmail: 'tao@taoships.com',
   assets: {

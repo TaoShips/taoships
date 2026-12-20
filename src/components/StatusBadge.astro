@@ -12,6 +12,13 @@ const labels: Record<Props['status'], string> = {
   graduated: 'Graduated',
 };
 
+const pillClasses: Record<Props['status'], string> = {
+  live: 'border-[var(--accent)]/30 bg-[var(--accent-soft)] text-[var(--accent)]',
+  building: 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]',
+  beta: 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)]',
+  graduated: 'border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text-muted)]',
+};
+
 const dotClasses: Record<Props['status'], string> = {
   live: 'bg-[var(--accent)]',
   building: 'bg-[var(--text-muted)]',
@@ -21,7 +28,10 @@ const dotClasses: Record<Props['status'], string> = {
 ---
 
 <span
-  class="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-xs font-medium text-[var(--text)]"
+  class:list={[
+    'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-medium tracking-tight',
+    pillClasses[status],
+  ]}
 >
   <span class:list={['h-1.5 w-1.5 rounded-full', dotClasses[status]]} aria-hidden="true"></span>
   {labels[status]}

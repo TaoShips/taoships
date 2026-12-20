@@ -75,7 +75,7 @@ const schema = buildGraph([
   canonical={pageUrl}
   eyebrow={`${data.shortName} · Legal`}
   heading={`${data.name} Privacy Policy`}
-  lead={`Effective ${formatDateDisplay(effectiveDate)}. Operated by ${siteConfig.name}.`}
+  lead={`Effective ${formatDateDisplay(effectiveDate)}. Operated by ${siteConfig.author} (${siteConfig.name}).`}
   dateModified={lastUpdated}
   breadcrumbs={[
     { label: 'Home', href: '/' },

@@ -94,13 +94,21 @@ const schema = buildGraph(nodes);
     setupSteps.length > 0 && (
       <>
         <h2 id="quick-setup">Quick setup</h2>
-        <ol>
-          {setupSteps.map((step) => (
-            <li>
-              <strong>{step.title}:</strong> {step.description}
-            </li>
+        <div class="not-prose mt-4 space-y-3">
+          {setupSteps.map((step, index) => (
+            <div class="card-surface flex items-start gap-4 p-5">
+              <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] font-mono text-xs font-medium text-[var(--accent)]">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div class="min-w-0">
+                <h3 class="text-sm font-semibold text-[var(--text)]">{step.title}</h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {step.description}
+                </p>
+              </div>
+            </div>
           ))}
-        </ol>
+        </div>
       </>
     )
   }

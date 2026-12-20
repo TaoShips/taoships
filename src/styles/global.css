@@ -20,6 +20,7 @@
   --accent: #1D4ED8;
   --accent-hover: #1E40AF;
   --accent-soft: rgba(29, 78, 216, 0.08);
+  --card-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
 }
 
 :root[data-theme="dark"] {
@@ -33,6 +34,7 @@
   --accent: #60A5FA;
   --accent-hover: #93C5FD;
   --accent-soft: rgba(96, 165, 250, 0.12);
+  --card-shadow: none;
 }
 
 /* Optional per-app accent override on product landing pages */
@@ -72,6 +74,22 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
+
+  ::selection {
+    background-color: var(--accent-soft);
+    color: var(--text);
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+}
+
+.card-surface {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  box-shadow: var(--card-shadow);
 }
 
 /* Editorial prose overrides for high-contrast light/dark reading */
