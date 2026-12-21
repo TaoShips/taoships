@@ -15,27 +15,14 @@ const apps = (await getCollection('apps')).sort(
 );
 
 const liveCount = apps.filter((app) => app.data.status === 'live').length;
-const stats = [
-  {
-    value: String(liveCount).padStart(2, '0'),
-    label: liveCount === 1 ? 'Live App' : 'Live Apps',
-  },
-  {
-    value: '< 24h',
-    label: 'Direct Support',
-  },
-  {
-    value: 'Flat',
-    label: 'Clear Pricing',
-  },
-];
+const liveLabel = `${String(liveCount).padStart(2, '0')} live`;
 
 const pillars = [
   {
     index: '01',
     title: 'Native & Fast',
     description:
-      'Lightweight storefront extensions with zero edits to your theme Liquid source files.',
+      'Lightweight, fast software built cleanly for each platform.',
   },
   {
     index: '02',
@@ -72,35 +59,19 @@ const schema = buildGraph([
 >
   <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Apps' }]} />
 
-  <header class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-    <div class="max-w-xl">
-      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-        Product Index
-      </p>
-      <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
+  <header class="flex flex-col justify-between gap-3 border-b border-[var(--border)] pb-6 sm:flex-row sm:items-end">
+    <div>
+      <h1 class="text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
         Apps
       </h1>
-      <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-        Focused software built and maintained directly by {siteConfig.author}&mdash;currently
-        centered on Shopify apps, with room to grow. Every app ships with its own overview,
-        support FAQ, and privacy policy page.
+      <p class="mt-2 text-base text-[var(--text-muted)]">
+        Focused apps built and maintained directly by {siteConfig.author}.
       </p>
     </div>
 
-    <dl class="card-surface grid grid-cols-3 divide-x divide-[var(--border)] overflow-hidden lg:shrink-0">
-      {
-        stats.map((stat) => (
-          <div class="px-4 py-3 sm:px-5">
-            <dt class="font-mono text-[11px] text-[var(--text-muted)]">
-              {stat.label}
-            </dt>
-            <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--text)] sm:text-xl">
-              {stat.value}
-            </dd>
-          </div>
-        ))
-      }
-    </dl>
+    <p class="shrink-0 font-mono text-xs tabular-nums text-[var(--text-muted)]">
+      {liveLabel}
+    </p>
   </header>
 
   <section class="mt-8 space-y-6">
