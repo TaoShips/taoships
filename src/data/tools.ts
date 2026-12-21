@@ -17,4 +17,13 @@ export const tools: ToolMeta[] = [
     relatedAppSlug: 'fitgrid',
     status: 'live',
   },
+  {
+    slug: 'apparel-return-cost-calculator',
+    name: 'Apparel Sizing Return Cost Calculator',
+    description:
+      'Estimate how much sizing-related returns cost your apparel store each month and how quickly better size guidance pays for itself.',
+    category: 'Shopify · ROI',
+    relatedAppSlug: 'fitgrid',
+    status: 'live',
+  },
 ];

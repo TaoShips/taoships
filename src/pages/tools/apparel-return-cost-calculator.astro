@@ -1,0 +1,816 @@
+---
+import ToolWorkspaceLayout from '@/layouts/ToolWorkspaceLayout.astro';
+import ToolCta from '@/components/ToolCta.astro';
+import { siteConfig } from '@/config/site';
+import {
+  buildBreadcrumbNode,
+  buildFaqPageNode,
+  buildGraph,
+  buildWebApplicationNode,
+} from '@/lib/schema';
+import {
+  STORE_PRESETS,
+  calculateReturnCosts,
+  formatCount,
+  formatCurrency,
+} from '@/lib/returnCostCalculator';
+
+const pageUrl = '/tools/apparel-return-cost-calculator';
+
+const initialPreset = STORE_PRESETS[1]; // Growing Store
+const initialInputs = initialPreset.inputs;
+const initialMetrics = calculateReturnCosts(initialInputs);
+
+const faqs = [
+  {
+    question: 'Why does this calculator separate direct cost from refunded revenue?',
+    answer:
+      'Refunded revenue is top-line sales lost, which overstates true cash impact when returned inventory can still be resold. Direct return cost (outbound shipping, return label, inspection, and restocking) is real cash burned on every return regardless of resale, making ROI estimates conservative and honest.',
+  },
+  {
+    question: 'What is a typical sizing return share for online apparel?',
+    answer:
+      'Industry surveys commonly report that 50% to 70% of online clothing returns are driven by size or fit issues ("too small", "too large", or "ordered multiple sizes to try on"). This calculator defaults to a conservative 55%.',
+  },
+  {
+    question: 'How much does a single apparel return usually cost to process?',
+    answer:
+      'Most DTC apparel brands see $12 to $25 per return in direct cash cost when combining subsidized outbound shipping, return shipping labels, warehouse receiving/steaming/repacking, and occasional unsellable write-offs. The default is set to $18.',
+  },
+  {
+    question: 'Can a size chart and recommender really reduce sizing returns?',
+    answer:
+      'Clear garment measurements with automatic cm/in switching and simple fit guidance eliminate guesswork—especially for first-time buyers and cross-border shoppers. Even a modest 10% to 20% drop in sizing returns typically covers a flat-rate size chart app several times over.',
+  },
+];
+
+const benchmarks = [
+  {
+    category: 'Basics & T-Shirts',
+    returnRate: '15% – 22%',
+    sizingShare: '45% – 55%',
+    mainDriver: 'Chest width & unisex vs. slim fit confusion',
+  },
+  {
+    category: 'Denim & Jeans',
+    returnRate: '22% – 32%',
+    sizingShare: '60% – 70%',
+    mainDriver: 'Waist, rise, inseam & stretch differences',
+  },
+  {
+    category: 'Dresses & Occasionwear',
+    returnRate: '25% – 38%',
+    sizingShare: '60% – 75%',
+    mainDriver: 'Bust/waist/hip proportions & length',
+  },
+  {
+    category: 'Footwear',
+    returnRate: '20% – 30%',
+    sizingShare: '55% – 65%',
+    mainDriver: 'US/UK/EU conversion & foot length',
+  },
+];
+
+const schema = buildGraph([
+  buildWebApplicationNode({
+    name: 'Apparel Sizing Return Cost Calculator',
+    description:
+      'Free apparel return cost calculator to estimate monthly direct logistics loss, refunded revenue at risk, and ROI from reducing sizing-related returns.',
+    url: pageUrl,
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Tools', url: '/tools' },
+    { name: 'Apparel Sizing Return Cost Calculator', url: pageUrl },
+  ]),
+  buildFaqPageNode(faqs),
+]);
+---
+
+<ToolWorkspaceLayout
+  title={`Apparel Sizing Return Cost Calculator (Free) — ${siteConfig.name}`}
+  description="Free apparel sizing return cost calculator. Estimate direct logistics burn, refunded revenue at risk, and break-even ROI from fewer size-related returns."
+  canonical={pageUrl}
+  badge="Free Utility · No Login"
+  heading="Apparel Sizing Return Cost Calculator"
+  subheading="See how much sizing and fit returns really cost your clothing store each month—separating real shipping/handling cash burn from refunded revenue so the math stays honest."
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Tools', href: '/tools' },
+    { label: 'Return Cost Calculator' },
+  ]}
+  schema={schema}
+>
+  <!-- Header Aside Stats Strip -->
+  <dl
+    slot="header-aside"
+    class="card-surface grid grid-cols-3 divide-x divide-[var(--border)] overflow-hidden lg:shrink-0"
+  >
+    <div class="px-4 py-3 sm:px-5">
+      <dt class="font-mono text-[11px] text-[var(--text-muted)]">Honest Math</dt>
+      <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--text)] sm:text-xl">
+        Hard Cost
+      </dd>
+    </div>
+    <div class="px-4 py-3 sm:px-5">
+      <dt class="font-mono text-[11px] text-[var(--text-muted)]">Live Calc</dt>
+      <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--text)] sm:text-xl">
+        Instant
+      </dd>
+    </div>
+    <div class="px-4 py-3 sm:px-5">
+      <dt class="font-mono text-[11px] text-[var(--text-muted)]">No Login</dt>
+      <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--text)] sm:text-xl">
+        Free
+      </dd>
+    </div>
+  </dl>
+
+  <!-- Left Panel: Inputs -->
+  <div slot="inputs" class="space-y-5">
+    <!-- Presets -->
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          1. Store Preset
+        </span>
+        <button
+          type="button"
+          id="reset-btn"
+          class="font-mono text-xs text-[var(--text-muted)] hover:text-[var(--accent)] hover:underline"
+        >
+          Reset
+        </button>
+      </div>
+      <div class="mt-2.5 flex flex-wrap gap-2" id="preset-buttons" role="group" aria-label="Store size presets">
+        {
+          STORE_PRESETS.map((preset) => (
+            <button
+              type="button"
+              data-preset-id={preset.id}
+              aria-pressed={preset.id === initialPreset.id ? 'true' : 'false'}
+              class:list={[
+                'rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors',
+                preset.id === initialPreset.id
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]',
+              ]}
+            >
+              {preset.label}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <!-- Store Numbers -->
+    <div class="space-y-4 border-t border-[var(--border)] pt-5">
+      <span class="block font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        2. Your Store Numbers
+      </span>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="input-orders" class="block text-xs font-medium text-[var(--text-muted)]">
+            Monthly orders
+          </label>
+          <input
+            id="input-orders"
+            type="number"
+            min="0"
+            step="10"
+            value={initialInputs.monthlyOrders}
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-sm tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="input-aov" class="block text-xs font-medium text-[var(--text-muted)]">
+            Average order value ($)
+          </label>
+          <input
+            id="input-aov"
+            type="number"
+            min="0"
+            step="1"
+            value={initialInputs.averageOrderValue}
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-sm tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="input-return-rate" class="text-xs font-medium text-[var(--text-muted)]">
+            Overall return rate (%)
+          </label>
+          <span id="label-return-rate" class="font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+            {initialInputs.returnRatePct}%
+          </span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-3">
+          <input
+            id="slider-return-rate"
+            type="range"
+            min="0"
+            max="60"
+            step="1"
+            value={initialInputs.returnRatePct}
+            aria-label="Overall return rate slider"
+            class="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-[var(--surface-subtle)] accent-[var(--accent)]"
+          />
+          <input
+            id="input-return-rate"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            value={initialInputs.returnRatePct}
+            class="w-16 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-center font-mono text-xs tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="input-sizing-share" class="text-xs font-medium text-[var(--text-muted)]">
+            Returns caused by sizing / fit (%)
+          </label>
+          <span id="label-sizing-share" class="font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+            {initialInputs.sizingSharePct}%
+          </span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-3">
+          <input
+            id="slider-sizing-share"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value={initialInputs.sizingSharePct}
+            aria-label="Sizing share slider"
+            class="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-[var(--surface-subtle)] accent-[var(--accent)]"
+          />
+          <input
+            id="input-sizing-share"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            value={initialInputs.sizingSharePct}
+            class="w-16 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-center font-mono text-xs tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="input-cost-per-return" class="block text-xs font-medium text-[var(--text-muted)]">
+          Direct cost per return ($)
+        </label>
+        <input
+          id="input-cost-per-return"
+          type="number"
+          min="0"
+          step="1"
+          value={initialInputs.costPerReturn}
+          class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 font-mono text-sm tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+        />
+        <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+          Shipping label + outbound subsidy + handling/restocking (default $18).
+        </p>
+      </div>
+    </div>
+
+    <!-- Improvement Assumption -->
+    <div class="space-y-4 border-t border-[var(--border)] pt-5">
+      <span class="block font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        3. Improvement Scenario
+      </span>
+
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <label for="input-reduction" class="text-xs font-medium text-[var(--text-muted)]">
+            Expected sizing return reduction (%)
+          </label>
+          <span id="label-reduction" class="font-mono text-xs font-semibold tabular-nums text-[var(--text)]">
+            {initialInputs.reductionPct}%
+          </span>
+        </div>
+        <div class="mt-1.5 flex items-center gap-3">
+          <input
+            id="slider-reduction"
+            type="range"
+            min="0"
+            max="50"
+            step="1"
+            value={initialInputs.reductionPct}
+            aria-label="Sizing return reduction slider"
+            class="h-1.5 flex-1 cursor-pointer appearance-none rounded-lg bg-[var(--surface-subtle)] accent-[var(--accent)]"
+          />
+          <input
+            id="input-reduction"
+            type="number"
+            min="0"
+            max="100"
+            step="1"
+            value={initialInputs.reductionPct}
+            class="w-16 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1 text-center font-mono text-xs tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label for="input-app-cost" class="block text-xs font-medium text-[var(--text-muted)]">
+          Size chart app benchmark cost
+        </label>
+        <select
+          id="input-app-cost"
+          class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+        >
+          <option value="7.99" selected={initialInputs.appMonthlyCost === 7.99}>
+            FitGrid Growth — $7.99 / mo
+          </option>
+          <option value="14.99" selected={initialInputs.appMonthlyCost === 14.99}>
+            FitGrid Pro — $14.99 / mo
+          </option>
+          <option value="19.99" selected={initialInputs.appMonthlyCost === 19.99}>
+            Typical competitor — $19.99 / mo
+          </option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Panel: Live Results -->
+  <div slot="results" class="flex h-full flex-col space-y-5">
+    <!-- Hero KPI Cards -->
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div class="rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5">
+        <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          Annual Direct Return Loss
+        </p>
+        <p
+          id="kpi-annual-loss"
+          class="mt-2 font-mono text-3xl font-semibold tracking-tight tabular-nums text-[var(--text)] sm:text-4xl"
+        >
+          {formatCurrency(initialMetrics.annualHardCost)}
+        </p>
+        <p id="kpi-monthly-loss" class="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
+          {formatCurrency(initialMetrics.monthlyHardCost)} / mo in shipping &amp; handling
+        </p>
+      </div>
+
+      <div
+        data-app-accent
+        style="--app-accent-light: #059669; --app-accent-dark: #10B981;"
+        class="rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-5"
+      >
+        <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+          Estimated Annual Savings
+        </p>
+        <p
+          id="kpi-annual-savings"
+          class="mt-2 font-mono text-3xl font-semibold tracking-tight tabular-nums text-[var(--text)] sm:text-4xl"
+        >
+          {formatCurrency(initialMetrics.annualHardSavings)}
+        </p>
+        <p id="kpi-monthly-savings" class="mt-1.5 font-mono text-xs text-[var(--text-muted)]">
+          {formatCount(initialMetrics.avoidedReturnsMonthly)} avoided returns / mo
+        </p>
+      </div>
+    </div>
+
+    <!-- Detailed Breakdown -->
+    <div class="flex-1 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
+      <div class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5">
+        <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          Monthly Breakdown
+        </p>
+      </div>
+      <dl class="divide-y divide-[var(--border)] text-sm">
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">Total store returns</dt>
+          <dd id="metric-total-returns" class="font-mono font-medium tabular-nums text-[var(--text)]">
+            {formatCount(initialMetrics.totalMonthlyReturns)} / mo
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">Sizing-related returns</dt>
+          <dd id="metric-sizing-returns" class="font-mono font-medium tabular-nums text-[var(--text)]">
+            {formatCount(initialMetrics.sizingReturnsMonthly)} / mo ({formatCount(initialMetrics.sizingReturnsAnnual)} / yr)
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">Refunded revenue at risk</dt>
+          <dd id="metric-refunded-rev" class="font-mono font-medium tabular-nums text-[var(--text)]">
+            {formatCurrency(initialMetrics.monthlyRefundedRevenue)} / mo
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">Recovered sales (est.)</dt>
+          <dd id="metric-recovered-rev" class="font-mono font-medium tabular-nums text-[var(--text)]">
+            {formatCurrency(initialMetrics.monthlyRecoveredRevenue)} / mo
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">App break-even threshold</dt>
+          <dd id="metric-breakeven" class="font-mono font-medium tabular-nums text-[var(--text)]">
+            {initialMetrics.returnsToBreakEven} avoided return{initialMetrics.returnsToBreakEven === 1 ? '' : 's'} / mo
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">Direct-cost ROI vs. app plan</dt>
+          <dd id="metric-roi" class="font-mono font-semibold tabular-nums text-[var(--accent)]">
+            {initialMetrics.roiMultiple.toFixed(1)}x
+          </dd>
+        </div>
+      </dl>
+    </div>
+
+    <!-- Action Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <p class="font-mono text-[11px] text-[var(--text-muted)]">
+        Conservative estimate &middot; excludes lost lifetime value &amp; support time.
+      </p>
+      <button
+        type="button"
+        id="copy-summary-btn"
+        class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 font-mono text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+      >
+        Copy Summary
+      </button>
+    </div>
+  </div>
+
+  <!-- FitGrid Conversion CTA -->
+  <div
+    slot="cta"
+    data-app-accent
+    style="--app-accent-light: #059669; --app-accent-dark: #10B981;"
+  >
+    <ToolCta
+      eyebrow="Built by TaoShips · Shopify App"
+      title="Stop losing margin to preventable size returns"
+      description="FitGrid delivers native zero-flicker HTML size charts, interactive shopper cm/in toggles, and an in-browser Size Recommender—with flat-rate pricing that never charges more as your orders grow."
+      ctaLabel="Explore FitGrid →"
+      href="/apps/fitgrid"
+    />
+  </div>
+
+  <!-- Full-Width Lower Editorial Sections -->
+  <div>
+    <h2 id="how-it-works" class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+      How sizing return cost is calculated
+    </h2>
+    <p class="answer-first">
+      Sizing return cost equals monthly orders &times; return rate &times; sizing share
+      &times; direct cost per return. We keep refunded revenue separate because returned
+      garments can often be resold, whereas shipping and handling cash is permanently lost.
+    </p>
+    <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <article class="card-surface p-5 sm:p-6">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] font-mono text-xs font-medium text-[var(--accent)]">
+          01
+        </span>
+        <h3 class="mt-3 text-base font-semibold tracking-tight text-[var(--text)]">
+          Sizing Return Volume
+        </h3>
+        <p class="mt-1.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+          Orders &times; Return Rate &times; Sizing Share
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+          Isolates preventable fit-related returns from damaged, delayed, or buyer-remorse
+          returns.
+        </p>
+      </article>
+      <article class="card-surface p-5 sm:p-6">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] font-mono text-xs font-medium text-[var(--accent)]">
+          02
+        </span>
+        <h3 class="mt-3 text-base font-semibold tracking-tight text-[var(--text)]">
+          Direct Cash Burn
+        </h3>
+        <p class="mt-1.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+          Sizing Returns &times; Cost per Return
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+          Measures non-recoverable logistics cash spent on outbound shipping, return
+          labels, inspection, and restocking.
+        </p>
+      </article>
+      <article class="card-surface p-5 sm:p-6">
+        <span class="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[var(--border)] bg-[var(--surface-subtle)] font-mono text-xs font-medium text-[var(--accent)]">
+          03
+        </span>
+        <h3 class="mt-3 text-base font-semibold tracking-tight text-[var(--text)]">
+          Break-Even Threshold
+        </h3>
+        <p class="mt-1.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+          &lceil; App Plan &divide; Cost per Return &rceil;
+        </p>
+        <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+          Shows how many avoided returns per month it takes for a flat-rate sizing app to
+          completely pay for itself.
+        </p>
+      </article>
+    </div>
+  </div>
+
+  <div>
+    <h2 id="benchmarks" class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+      Apparel return rate benchmarks by category
+    </h2>
+    <p class="answer-first">
+      Typical e-commerce apparel return rates range from 15% on basic tops up to 38% on
+      structured dresses, with 45% to 75% of those returns linked to sizing or fit
+      uncertainty.
+    </p>
+    <div class="card-surface mt-6 overflow-x-auto">
+      <table class="w-full min-w-[600px] border-collapse text-left text-sm">
+        <thead>
+          <tr class="border-b border-[var(--border)] bg-[var(--surface-subtle)]">
+            <th scope="col" class="px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Category
+            </th>
+            <th scope="col" class="px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Typical Return Rate
+            </th>
+            <th scope="col" class="px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Sizing Share
+            </th>
+            <th scope="col" class="px-5 py-3.5 font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              Common Fit Driver
+            </th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border)]">
+          {
+            benchmarks.map((row) => (
+              <tr>
+                <td class="px-5 py-4 font-medium text-[var(--text)]">{row.category}</td>
+                <td class="px-5 py-4 font-mono text-xs tabular-nums text-[var(--text)]">
+                  {row.returnRate}
+                </td>
+                <td class="px-5 py-4 font-mono text-xs tabular-nums text-[var(--accent)]">
+                  {row.sizingShare}
+                </td>
+                <td class="px-5 py-4 text-[var(--text-muted)]">{row.mainDriver}</td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-12">
+    <div class="lg:col-span-4 lg:sticky lg:top-24 lg:self-start">
+      <h2 id="faq" class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+        Frequently asked questions
+      </h2>
+      <p class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+        Want to start with a free static table first? Try the{' '}
+        <a
+          href="/tools/shopify-size-chart-generator"
+          class="text-[var(--accent)] hover:underline"
+        >
+          Shopify HTML Size Chart Generator
+        </a>
+        .
+      </p>
+    </div>
+    <div class="card-surface divide-y divide-[var(--border)] overflow-hidden lg:col-span-8">
+      {
+        faqs.map((faq, index) => (
+          <details class="group" open={index === 0}>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-subtle)]/60 sm:px-6">
+              <span>{faq.question}</span>
+              <svg
+                class="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-180"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <div class="px-5 pb-5 text-sm leading-relaxed text-[var(--text-muted)] sm:px-6 sm:pb-6">
+              {faq.answer}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</ToolWorkspaceLayout>
+
+<script>
+  import {
+    STORE_PRESETS,
+    calculateReturnCosts,
+    formatCount,
+    formatCurrency,
+    formatShareSummary,
+    type ReturnCostInputs,
+  } from '@/lib/returnCostCalculator';
+
+  const defaultPreset = STORE_PRESETS[1];
+  const state: ReturnCostInputs = { ...defaultPreset.inputs };
+  let activePresetId = defaultPreset.id;
+  let copyTimer: number | undefined;
+  let latestSummary = '';
+
+  const presetContainer = document.getElementById('preset-buttons');
+  const resetBtn = document.getElementById('reset-btn');
+  const ordersEl = document.getElementById('input-orders') as HTMLInputElement | null;
+  const aovEl = document.getElementById('input-aov') as HTMLInputElement | null;
+  const returnRateEl = document.getElementById('input-return-rate') as HTMLInputElement | null;
+  const returnRateSlider = document.getElementById('slider-return-rate') as HTMLInputElement | null;
+  const returnRateLabel = document.getElementById('label-return-rate');
+  const sizingShareEl = document.getElementById('input-sizing-share') as HTMLInputElement | null;
+  const sizingShareSlider = document.getElementById('slider-sizing-share') as HTMLInputElement | null;
+  const sizingShareLabel = document.getElementById('label-sizing-share');
+  const costPerReturnEl = document.getElementById('input-cost-per-return') as HTMLInputElement | null;
+  const reductionEl = document.getElementById('input-reduction') as HTMLInputElement | null;
+  const reductionSlider = document.getElementById('slider-reduction') as HTMLInputElement | null;
+  const reductionLabel = document.getElementById('label-reduction');
+  const appCostEl = document.getElementById('input-app-cost') as HTMLSelectElement | null;
+
+  const kpiAnnualLoss = document.getElementById('kpi-annual-loss');
+  const kpiMonthlyLoss = document.getElementById('kpi-monthly-loss');
+  const kpiAnnualSavings = document.getElementById('kpi-annual-savings');
+  const kpiMonthlySavings = document.getElementById('kpi-monthly-savings');
+  const metricTotalReturns = document.getElementById('metric-total-returns');
+  const metricSizingReturns = document.getElementById('metric-sizing-returns');
+  const metricRefundedRev = document.getElementById('metric-refunded-rev');
+  const metricRecoveredRev = document.getElementById('metric-recovered-rev');
+  const metricBreakeven = document.getElementById('metric-breakeven');
+  const metricRoi = document.getElementById('metric-roi');
+  const copySummaryBtn = document.getElementById('copy-summary-btn');
+
+  function syncPresetButtons() {
+    presetContainer?.querySelectorAll<HTMLButtonElement>('[data-preset-id]').forEach((btn) => {
+      const isActive = btn.dataset.presetId === activePresetId;
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      btn.classList.toggle('border-[var(--accent)]', isActive);
+      btn.classList.toggle('bg-[var(--accent-soft)]', isActive);
+      btn.classList.toggle('font-medium', isActive);
+      btn.classList.toggle('text-[var(--accent)]', isActive);
+      btn.classList.toggle('border-[var(--border)]', !isActive);
+      btn.classList.toggle('bg-[var(--bg)]', !isActive);
+      btn.classList.toggle('text-[var(--text-muted)]', !isActive);
+    });
+  }
+
+  function syncInputsFromState() {
+    if (ordersEl) ordersEl.value = String(state.monthlyOrders);
+    if (aovEl) aovEl.value = String(state.averageOrderValue);
+    if (returnRateEl) returnRateEl.value = String(state.returnRatePct);
+    if (returnRateSlider) returnRateSlider.value = String(Math.min(60, state.returnRatePct));
+    if (sizingShareEl) sizingShareEl.value = String(state.sizingSharePct);
+    if (sizingShareSlider) sizingShareSlider.value = String(state.sizingSharePct);
+    if (costPerReturnEl) costPerReturnEl.value = String(state.costPerReturn);
+    if (reductionEl) reductionEl.value = String(state.reductionPct);
+    if (reductionSlider) reductionSlider.value = String(Math.min(50, state.reductionPct));
+    if (appCostEl) appCostEl.value = String(state.appMonthlyCost);
+  }
+
+  function render() {
+    const metrics = calculateReturnCosts(state);
+    latestSummary = formatShareSummary(state, metrics);
+
+    if (returnRateLabel) returnRateLabel.textContent = `${state.returnRatePct}%`;
+    if (sizingShareLabel) sizingShareLabel.textContent = `${state.sizingSharePct}%`;
+    if (reductionLabel) reductionLabel.textContent = `${state.reductionPct}%`;
+
+    if (kpiAnnualLoss) kpiAnnualLoss.textContent = formatCurrency(metrics.annualHardCost);
+    if (kpiMonthlyLoss) {
+      kpiMonthlyLoss.textContent = `${formatCurrency(metrics.monthlyHardCost)} / mo in shipping & handling`;
+    }
+    if (kpiAnnualSavings) {
+      kpiAnnualSavings.textContent = formatCurrency(metrics.annualHardSavings);
+    }
+    if (kpiMonthlySavings) {
+      kpiMonthlySavings.textContent = `${formatCount(metrics.avoidedReturnsMonthly)} avoided returns / mo`;
+    }
+    if (metricTotalReturns) {
+      metricTotalReturns.textContent = `${formatCount(metrics.totalMonthlyReturns)} / mo`;
+    }
+    if (metricSizingReturns) {
+      metricSizingReturns.textContent = `${formatCount(metrics.sizingReturnsMonthly)} / mo (${formatCount(metrics.sizingReturnsAnnual)} / yr)`;
+    }
+    if (metricRefundedRev) {
+      metricRefundedRev.textContent = `${formatCurrency(metrics.monthlyRefundedRevenue)} / mo`;
+    }
+    if (metricRecoveredRev) {
+      metricRecoveredRev.textContent = `${formatCurrency(metrics.monthlyRecoveredRevenue)} / mo`;
+    }
+    if (metricBreakeven) {
+      metricBreakeven.textContent = `${metrics.returnsToBreakEven} avoided return${metrics.returnsToBreakEven === 1 ? '' : 's'} / mo`;
+    }
+    if (metricRoi) {
+      metricRoi.textContent = `${metrics.roiMultiple.toFixed(1)}x`;
+    }
+  }
+
+  function clearActivePreset() {
+    if (activePresetId) {
+      activePresetId = '';
+      syncPresetButtons();
+    }
+  }
+
+  function bindNumberInput(
+    el: HTMLInputElement | null,
+    key: keyof ReturnCostInputs,
+    pairedSlider?: HTMLInputElement | null,
+  ) {
+    el?.addEventListener('input', () => {
+      const val = Number(el.value);
+      state[key] = Number.isFinite(val) ? Math.max(0, val) : 0;
+      if (pairedSlider) {
+        const max = Number(pairedSlider.max || 100);
+        pairedSlider.value = String(Math.min(max, state[key]));
+      }
+      clearActivePreset();
+      render();
+    });
+  }
+
+  function bindSlider(
+    slider: HTMLInputElement | null,
+    pairedInput: HTMLInputElement | null,
+    key: keyof ReturnCostInputs,
+  ) {
+    slider?.addEventListener('input', () => {
+      const val = Number(slider.value);
+      state[key] = Number.isFinite(val) ? val : 0;
+      if (pairedInput) pairedInput.value = String(state[key]);
+      clearActivePreset();
+      render();
+    });
+  }
+
+  bindNumberInput(ordersEl, 'monthlyOrders');
+  bindNumberInput(aovEl, 'averageOrderValue');
+  bindNumberInput(returnRateEl, 'returnRatePct', returnRateSlider);
+  bindSlider(returnRateSlider, returnRateEl, 'returnRatePct');
+  bindNumberInput(sizingShareEl, 'sizingSharePct', sizingShareSlider);
+  bindSlider(sizingShareSlider, sizingShareEl, 'sizingSharePct');
+  bindNumberInput(costPerReturnEl, 'costPerReturn');
+  bindNumberInput(reductionEl, 'reductionPct', reductionSlider);
+  bindSlider(reductionSlider, reductionEl, 'reductionPct');
+
+  appCostEl?.addEventListener('change', () => {
+    state.appMonthlyCost = Number(appCostEl.value) || 0;
+    render();
+  });
+
+  presetContainer?.querySelectorAll<HTMLButtonElement>('[data-preset-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = STORE_PRESETS.find((p) => p.id === btn.dataset.presetId);
+      if (!preset) return;
+      Object.assign(state, preset.inputs);
+      activePresetId = preset.id;
+      syncPresetButtons();
+      syncInputsFromState();
+      render();
+    });
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    Object.assign(state, defaultPreset.inputs);
+    activePresetId = defaultPreset.id;
+    syncPresetButtons();
+    syncInputsFromState();
+    render();
+  });
+
+  const setCopyLabel = (label: string, ms: number) => {
+    if (!copySummaryBtn) return;
+    if (copyTimer !== undefined) {
+      window.clearTimeout(copyTimer);
+    }
+    copySummaryBtn.textContent = label;
+    copyTimer = window.setTimeout(() => {
+      copySummaryBtn.textContent = 'Copy Summary';
+      copyTimer = undefined;
+    }, ms);
+  };
+
+  copySummaryBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(latestSummary);
+      setCopyLabel('Copied!', 1800);
+    } catch {
+      setCopyLabel('Select & Copy', 2000);
+    }
+  });
+
+  syncPresetButtons();
+  render();
+</script>
