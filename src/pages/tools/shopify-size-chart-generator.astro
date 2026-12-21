@@ -1,0 +1,723 @@
+---
+import ToolWorkspaceLayout from '@/layouts/ToolWorkspaceLayout.astro';
+import ToolCta from '@/components/ToolCta.astro';
+import { siteConfig } from '@/config/site';
+import {
+  buildBreadcrumbNode,
+  buildFaqPageNode,
+  buildGraph,
+  buildWebApplicationNode,
+} from '@/lib/schema';
+import { SIZE_CHART_PRESETS } from '@/lib/sizeChartGenerator';
+
+const pageUrl = '/tools/shopify-size-chart-generator';
+
+const faqs = [
+  {
+    question: 'Does this HTML size chart work with all Shopify themes?',
+    answer:
+      'Yes. The generated markup uses plain semantic HTML tables wrapped in a horizontally scrollable container with inline styles (or unstyled semantic markup if you prefer). It works inside any Shopify OS 2.0 or Vintage theme product description.',
+  },
+  {
+    question: 'Can I paste directly from Excel or Google Sheets?',
+    answer:
+      'Yes. Click "Paste CSV / Excel", paste your copied cells directly from Excel, Google Sheets, or a CSV file, and click "Import Table". Numeric measurements and ranges (like 38-40) are automatically converted between inches and centimeters.',
+  },
+  {
+    question: 'Will adding this table slow down my store?',
+    answer:
+      'No. The output is pure static HTML with zero JavaScript and zero external stylesheets, so it adds virtually no page weight and never causes layout shift.',
+  },
+  {
+    question: 'When should I switch from static HTML to a Shopify size chart app?',
+    answer:
+      'A static table works well for 1 to 5 products. Once you manage a larger catalog, need pop-up modals next to the Size selector, want shoppers to toggle cm/in interactively, or want rule-based targeting across collections and vendors, a native OS 2.0 app like FitGrid saves hours of manual pasting.',
+  },
+];
+
+const schema = buildGraph([
+  buildWebApplicationNode({
+    name: 'Shopify HTML Size Chart Generator',
+    description:
+      'Free online Shopify HTML size chart generator with apparel presets, CSV/Excel paste import, automatic cm/in conversion, and clean copy-paste table markup.',
+    url: pageUrl,
+  }),
+  buildBreadcrumbNode([
+    { name: 'Home', url: '/' },
+    { name: 'Tools', url: '/tools' },
+    { name: 'Shopify HTML Size Chart Generator', url: pageUrl },
+  ]),
+  buildFaqPageNode(faqs),
+]);
+---
+
+<ToolWorkspaceLayout
+  title={`Shopify HTML Size Chart Generator (Free, cm/in) — ${siteConfig.name}`}
+  description="Free online Shopify HTML size chart generator with apparel presets, CSV/Excel paste import, automatic cm/in conversion, and clean copy-paste table markup."
+  canonical={pageUrl}
+  badge="Free Utility · No Login"
+  heading="Shopify HTML Size Chart Generator"
+  subheading="Pick a preset or paste from Excel/CSV, convert inches and centimeters automatically, and copy clean, mobile-friendly HTML straight into your Shopify product description."
+  breadcrumbs={[
+    { label: 'Home', href: '/' },
+    { label: 'Tools', href: '/tools' },
+    { label: 'Size Chart Generator' },
+  ]}
+  schema={schema}
+>
+  <!-- Left Panel: Inputs -->
+  <div slot="inputs" class="space-y-5">
+    <!-- Presets & Import Toggle -->
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          1. Preset or Import
+        </span>
+        <button
+          type="button"
+          id="toggle-import-btn"
+          class="font-mono text-xs text-[var(--accent)] hover:underline"
+        >
+          Paste CSV / Excel
+        </button>
+      </div>
+      <div class="mt-2.5 flex flex-wrap gap-2" id="preset-buttons" role="group" aria-label="Size chart presets">
+        {
+          SIZE_CHART_PRESETS.map((preset, index) => (
+            <button
+              type="button"
+              data-preset-id={preset.id}
+              aria-pressed={index === 0 ? 'true' : 'false'}
+              class:list={[
+                'rounded-lg border px-3 py-1.5 font-mono text-xs transition-colors',
+                index === 0
+                  ? 'border-[var(--accent)] bg-[var(--accent-soft)] font-medium text-[var(--accent)]'
+                  : 'border-[var(--border)] bg-[var(--bg)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--text)]',
+              ]}
+            >
+              {preset.label}
+            </button>
+          ))
+        }
+      </div>
+
+      <div id="import-panel" class="mt-3 hidden rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3">
+        <label for="import-textarea" class="block font-mono text-[11px] text-[var(--text-muted)]">
+          Paste tab-separated cells from Excel / Google Sheets or CSV lines:
+        </label>
+        <textarea
+          id="import-textarea"
+          rows="4"
+          placeholder="Size,Chest,Length&#10;S,36-38,27.5&#10;M,39-41,28.5"
+          class="mt-2 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-2 font-mono text-xs text-[var(--text)] placeholder:text-[var(--text-muted)]/60 focus:border-[var(--accent)] focus:outline-none"
+        ></textarea>
+        <div class="mt-2 flex items-center justify-between gap-2">
+          <span id="import-feedback" class="font-mono text-[11px] text-[var(--text-muted)]"></span>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="cancel-import-btn"
+              class="rounded-md border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--text-muted)] hover:text-[var(--text)]"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              id="apply-import-btn"
+              class="rounded-md bg-[var(--accent)] px-3 py-1 font-mono text-xs font-medium text-white hover:bg-[var(--accent-hover)]"
+            >
+              Import Table
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="space-y-3 border-t border-[var(--border)] pt-5">
+      <span class="block font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+        2. Units &amp; Style
+      </span>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="source-unit" class="block text-xs font-medium text-[var(--text-muted)]">
+            Input unit
+          </label>
+          <select
+            id="source-unit"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          >
+            <option value="in">Inches (in)</option>
+            <option value="cm">Centimeters (cm)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="output-unit" class="block text-xs font-medium text-[var(--text-muted)]">
+            Output format
+          </label>
+          <select
+            id="output-unit"
+            class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+          >
+            <option value="dual">Dual (in / cm)</option>
+            <option value="in">Inches only (in)</option>
+            <option value="cm">Centimeters only (cm)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="style-preset" class="block text-xs font-medium text-[var(--text-muted)]">
+          HTML style preset
+        </label>
+        <select
+          id="style-preset"
+          class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+        >
+          <option value="minimal">Clean Minimal (inline styles)</option>
+          <option value="dark-header">Dark Header (inline styles)</option>
+          <option value="unstyled">Unstyled Semantic (inherit theme CSS)</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="chart-title" class="block text-xs font-medium text-[var(--text-muted)]">
+          Title <span class="font-normal opacity-70">(optional)</span>
+        </label>
+        <input
+          id="chart-title"
+          type="text"
+          class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+        />
+      </div>
+
+      <div>
+        <label for="chart-note" class="block text-xs font-medium text-[var(--text-muted)]">
+          Footer note <span class="font-normal opacity-70">(optional)</span>
+        </label>
+        <input
+          id="chart-note"
+          type="text"
+          class="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+        />
+      </div>
+    </div>
+
+    <!-- Editable Grid -->
+    <div class="space-y-3 border-t border-[var(--border)] pt-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          3. Edit Measurements
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="add-row-btn"
+            class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[11px] text-[var(--text)] hover:border-[var(--accent)]"
+          >
+            + Row
+          </button>
+          <button
+            type="button"
+            id="add-col-btn"
+            class="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1 font-mono text-[11px] text-[var(--text)] hover:border-[var(--accent)]"
+          >
+            + Column
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-lg border border-[var(--border)] bg-[var(--bg)]">
+        <table id="editor-table" class="w-full border-collapse text-left text-xs">
+          <thead id="editor-thead"></thead>
+          <tbody id="editor-tbody"></tbody>
+        </table>
+      </div>
+      <p class="font-mono text-[11px] text-[var(--text-muted)]">
+        Tip: Single numbers (<code>28.5</code>) and ranges (<code>38-40</code>) convert automatically. Size labels stay untouched.
+      </p>
+    </div>
+  </div>
+
+  <!-- Right Panel: Live Preview & HTML Output -->
+  <div slot="results" class="flex h-full flex-col space-y-5">
+    <!-- Summary Stats -->
+    <div class="grid grid-cols-3 divide-x divide-[var(--border)] overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]">
+      <div class="px-4 py-2.5">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Rows</p>
+        <p id="stat-rows" class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-[var(--text)]">0</p>
+      </div>
+      <div class="px-4 py-2.5">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">Columns</p>
+        <p id="stat-cols" class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-[var(--text)]">0</p>
+      </div>
+      <div class="px-4 py-2.5">
+        <p class="font-mono text-[10px] uppercase tracking-wider text-[var(--text-muted)]">HTML Size</p>
+        <p id="stat-size" class="mt-0.5 font-mono text-xl font-semibold tabular-nums text-[var(--text)]">0 KB</p>
+      </div>
+    </div>
+
+    <!-- Storefront Preview -->
+    <div>
+      <div class="flex items-center justify-between gap-2">
+        <span class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          Live Preview
+        </span>
+        <span class="font-mono text-[11px] text-[var(--text-muted)]">
+          Rendered on light storefront background
+        </span>
+      </div>
+      <div
+        id="live-preview"
+        class="mt-2 min-h-[180px] overflow-x-auto rounded-lg border border-[var(--border)] bg-white p-4 text-[#0F172A]"
+      ></div>
+    </div>
+
+    <!-- Generated HTML Code -->
+    <div class="flex flex-1 flex-col">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+          HTML Code for Shopify
+        </span>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="download-csv-btn"
+            class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 font-mono text-xs font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+          >
+            Download CSV
+          </button>
+          <button
+            type="button"
+            id="copy-html-btn"
+            class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-3.5 py-1.5 font-mono text-xs font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+          >
+            Copy HTML
+          </button>
+        </div>
+      </div>
+
+      <pre class="mt-2 max-h-[300px] flex-1 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text)]"><code id="html-output"></code></pre>
+    </div>
+  </div>
+
+  <!-- Natural Conversion CTA to FitGrid -->
+  <div
+    slot="cta"
+    data-app-accent
+    style="--app-accent-light: #059669; --app-accent-dark: #10B981;"
+  >
+    <ToolCta
+      eyebrow="Built by TaoShips · Shopify App"
+      title="Tired of pasting static HTML into every product?"
+      description="FitGrid renders native zero-flicker OS 2.0 size charts with automatic shopper cm/in toggles, AND/OR catalog targeting rules, AI image-to-table import, and an in-browser Size Recommender—with a free plan."
+      ctaLabel="Explore FitGrid →"
+      href="/apps/fitgrid"
+    />
+  </div>
+
+  <!-- Answer-First Guide & FAQ -->
+  <h2 id="how-to-add">How to add an HTML size chart in Shopify</h2>
+  <p class="answer-first">
+    Copy the generated HTML above, open your product in Shopify Admin, switch the
+    description editor to HTML mode by clicking the <code>&lt;/&gt;</code> button, paste
+    the markup where you want the table to appear, and click Save.
+  </p>
+  <ol>
+    <li>
+      In Shopify Admin, go to <strong>Products</strong> and open the item you want to
+      update.
+    </li>
+    <li>
+      In the <strong>Description</strong> toolbar, click the{' '}
+      <strong>Show HTML</strong> (<code>&lt;/&gt;</code>) icon on the top right.
+    </li>
+    <li>
+      Paste the copied markup at the end of the description (or wherever it fits best)
+      and click <strong>Save</strong>.
+    </li>
+  </ol>
+
+  <h2 id="static-vs-app">Static HTML table vs. Shopify OS 2.0 size chart app</h2>
+  <p class="answer-first">
+    A static HTML table is ideal for 1 to 5 products when you want a fast, zero-cost
+    solution. For larger catalogs, reusable charts, pop-up modals, or shopper unit
+    toggles, an OS 2.0 Theme App Extension saves hours of manual editing.
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>Capability</th>
+        <th>Static HTML Table</th>
+        <th>FitGrid (OS 2.0 App)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Setup effort for 50+ products</td>
+        <td>Paste manually per product</td>
+        <td>Assign once via Collection, Type, Vendor, or AND/OR rules</td>
+      </tr>
+      <tr>
+        <td>Unit conversion</td>
+        <td>Static text baked into cells</td>
+        <td>Interactive shopper cm / in toggle (saved locally)</td>
+      </tr>
+      <tr>
+        <td>Placement</td>
+        <td>Inside product description only</td>
+        <td>Modal next to Size selector, inline, collapsible, or floating button</td>
+      </tr>
+      <tr>
+        <td>Size recommendations</td>
+        <td>Not available</td>
+        <td>In-browser Size Recommender (zero shopper PII)</td>
+      </tr>
+      <tr>
+        <td>Price</td>
+        <td>Free</td>
+        <td>Free plan available · Flat-rate paid plans</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="faq">Frequently asked questions</h2>
+  <div class="not-prose mt-4 divide-y divide-[var(--border)] rounded-xl border border-[var(--border)] bg-[var(--surface)]">
+    {
+      faqs.map((faq) => (
+        <div class="p-5 sm:p-6">
+          <h3 class="text-sm font-semibold text-[var(--text)]">{faq.question}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">{faq.answer}</p>
+        </div>
+      ))
+    }
+  </div>
+</ToolWorkspaceLayout>
+
+<script>
+  import {
+    SIZE_CHART_PRESETS,
+    generateCsv,
+    generateShopifyHtml,
+    parseDelimitedTable,
+    type OutputUnitMode,
+    type SizeChartState,
+    type StylePreset,
+    type Unit,
+  } from '@/lib/sizeChartGenerator';
+
+  const defaultPreset = SIZE_CHART_PRESETS[0];
+
+  const state: SizeChartState = {
+    title: defaultPreset.title,
+    note: defaultPreset.note,
+    sourceUnit: defaultPreset.sourceUnit,
+    outputUnitMode: 'dual',
+    stylePreset: 'minimal',
+    headers: [...defaultPreset.headers],
+    rows: defaultPreset.rows.map((row) => [...row]),
+  };
+
+  let activePresetId = defaultPreset.id;
+  let currentHtml = '';
+
+  const presetContainer = document.getElementById('preset-buttons');
+  const toggleImportBtn = document.getElementById('toggle-import-btn');
+  const importPanel = document.getElementById('import-panel');
+  const importTextarea = document.getElementById('import-textarea') as HTMLTextAreaElement | null;
+  const importFeedback = document.getElementById('import-feedback');
+  const cancelImportBtn = document.getElementById('cancel-import-btn');
+  const applyImportBtn = document.getElementById('apply-import-btn');
+
+  const sourceUnitEl = document.getElementById('source-unit') as HTMLSelectElement | null;
+  const outputUnitEl = document.getElementById('output-unit') as HTMLSelectElement | null;
+  const stylePresetEl = document.getElementById('style-preset') as HTMLSelectElement | null;
+  const titleEl = document.getElementById('chart-title') as HTMLInputElement | null;
+  const noteEl = document.getElementById('chart-note') as HTMLInputElement | null;
+
+  const editorThead = document.getElementById('editor-thead');
+  const editorTbody = document.getElementById('editor-tbody');
+  const addRowBtn = document.getElementById('add-row-btn');
+  const addColBtn = document.getElementById('add-col-btn');
+
+  const statRows = document.getElementById('stat-rows');
+  const statCols = document.getElementById('stat-cols');
+  const statSize = document.getElementById('stat-size');
+  const livePreview = document.getElementById('live-preview');
+  const htmlOutput = document.getElementById('html-output');
+  const copyHtmlBtn = document.getElementById('copy-html-btn');
+  const downloadCsvBtn = document.getElementById('download-csv-btn');
+
+  function syncPresetButtons() {
+    presetContainer?.querySelectorAll<HTMLButtonElement>('[data-preset-id]').forEach((btn) => {
+      const isActive = btn.dataset.presetId === activePresetId;
+      btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      btn.classList.toggle('border-[var(--accent)]', isActive);
+      btn.classList.toggle('bg-[var(--accent-soft)]', isActive);
+      btn.classList.toggle('font-medium', isActive);
+      btn.classList.toggle('text-[var(--accent)]', isActive);
+      btn.classList.toggle('border-[var(--border)]', !isActive);
+      btn.classList.toggle('bg-[var(--bg)]', !isActive);
+      btn.classList.toggle('text-[var(--text-muted)]', !isActive);
+    });
+  }
+
+  function syncControlInputs() {
+    if (sourceUnitEl) sourceUnitEl.value = state.sourceUnit;
+    if (outputUnitEl) outputUnitEl.value = state.outputUnitMode;
+    if (stylePresetEl) stylePresetEl.value = state.stylePreset;
+    if (titleEl) titleEl.value = state.title;
+    if (noteEl) noteEl.value = state.note;
+  }
+
+  function updateOutputs() {
+    currentHtml = generateShopifyHtml(state);
+    if (htmlOutput) htmlOutput.textContent = currentHtml;
+    if (livePreview) livePreview.innerHTML = currentHtml;
+    if (statRows) statRows.textContent = String(state.rows.length);
+    if (statCols) statCols.textContent = String(state.headers.length);
+    if (statSize) {
+      const kb = new Blob([currentHtml]).size / 1024;
+      statSize.textContent = `${kb.toFixed(1)} KB`;
+    }
+  }
+
+  function renderEditorGrid() {
+    if (!editorThead || !editorTbody) return;
+    editorThead.innerHTML = '';
+    editorTbody.innerHTML = '';
+
+    const headRow = document.createElement('tr');
+    headRow.className = 'border-b border-[var(--border)] bg-[var(--surface-subtle)]';
+
+    state.headers.forEach((header, colIdx) => {
+      const th = document.createElement('th');
+      th.className = 'p-1.5 min-w-[78px]';
+      const wrap = document.createElement('div');
+      wrap.className = 'flex items-center gap-1';
+
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = header;
+      input.setAttribute('aria-label', `Column ${colIdx + 1} header`);
+      input.className =
+        'w-full min-w-[54px] rounded border border-transparent bg-transparent px-1.5 py-1 font-mono text-[11px] font-semibold text-[var(--text)] focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none';
+      input.addEventListener('input', () => {
+        state.headers[colIdx] = input.value;
+        activePresetId = '';
+        syncPresetButtons();
+        updateOutputs();
+      });
+
+      wrap.appendChild(input);
+
+      if (state.headers.length > 2) {
+        const delColBtn = document.createElement('button');
+        delColBtn.type = 'button';
+        delColBtn.textContent = '×';
+        delColBtn.title = `Remove column ${colIdx + 1}`;
+        delColBtn.setAttribute('aria-label', `Remove column ${colIdx + 1}`);
+        delColBtn.className =
+          'shrink-0 rounded px-1 text-[var(--text-muted)] hover:bg-[var(--surface)] hover:text-[var(--text)]';
+        delColBtn.addEventListener('click', () => {
+          state.headers.splice(colIdx, 1);
+          state.rows.forEach((row) => row.splice(colIdx, 1));
+          activePresetId = '';
+          syncPresetButtons();
+          renderEditorGrid();
+          updateOutputs();
+        });
+        wrap.appendChild(delColBtn);
+      }
+
+      th.appendChild(wrap);
+      headRow.appendChild(th);
+    });
+
+    const actionTh = document.createElement('th');
+    actionTh.className = 'w-7 p-1.5';
+    headRow.appendChild(actionTh);
+    editorThead.appendChild(headRow);
+
+    state.rows.forEach((row, rowIdx) => {
+      const tr = document.createElement('tr');
+      tr.className = 'border-b border-[var(--border)] last:border-b-0';
+
+      state.headers.forEach((_, colIdx) => {
+        const td = document.createElement('td');
+        td.className = 'p-1';
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.value = row[colIdx] ?? '';
+        input.setAttribute('aria-label', `Row ${rowIdx + 1} column ${colIdx + 1}`);
+        input.className =
+          colIdx === 0
+            ? 'w-full min-w-[54px] rounded border border-transparent bg-transparent px-1.5 py-1 font-mono text-[11px] font-medium text-[var(--text)] focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:outline-none'
+            : 'w-full min-w-[54px] rounded border border-transparent bg-transparent px-1.5 py-1 font-mono text-[11px] text-[var(--text-muted)] focus:border-[var(--accent)] focus:bg-[var(--surface)] focus:text-[var(--text)] focus:outline-none';
+        input.addEventListener('input', () => {
+          state.rows[rowIdx][colIdx] = input.value;
+          activePresetId = '';
+          syncPresetButtons();
+          updateOutputs();
+        });
+        td.appendChild(input);
+        tr.appendChild(td);
+      });
+
+      const actionTd = document.createElement('td');
+      actionTd.className = 'p-1 text-center';
+      if (state.rows.length > 1) {
+        const delRowBtn = document.createElement('button');
+        delRowBtn.type = 'button';
+        delRowBtn.textContent = '×';
+        delRowBtn.title = `Remove row ${rowIdx + 1}`;
+        delRowBtn.setAttribute('aria-label', `Remove row ${rowIdx + 1}`);
+        delRowBtn.className =
+          'rounded px-1.5 py-0.5 text-[var(--text-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]';
+        delRowBtn.addEventListener('click', () => {
+          state.rows.splice(rowIdx, 1);
+          activePresetId = '';
+          syncPresetButtons();
+          renderEditorGrid();
+          updateOutputs();
+        });
+        actionTd.appendChild(delRowBtn);
+      }
+      tr.appendChild(actionTd);
+      editorTbody.appendChild(tr);
+    });
+  }
+
+  presetContainer?.querySelectorAll<HTMLButtonElement>('[data-preset-id]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = SIZE_CHART_PRESETS.find((p) => p.id === btn.dataset.presetId);
+      if (!preset) return;
+      activePresetId = preset.id;
+      state.title = preset.title;
+      state.note = preset.note;
+      state.sourceUnit = preset.sourceUnit;
+      state.headers = [...preset.headers];
+      state.rows = preset.rows.map((row) => [...row]);
+      syncPresetButtons();
+      syncControlInputs();
+      renderEditorGrid();
+      updateOutputs();
+    });
+  });
+
+  toggleImportBtn?.addEventListener('click', () => {
+    importPanel?.classList.toggle('hidden');
+    if (importFeedback) importFeedback.textContent = '';
+  });
+
+  cancelImportBtn?.addEventListener('click', () => {
+    importPanel?.classList.add('hidden');
+    if (importFeedback) importFeedback.textContent = '';
+  });
+
+  applyImportBtn?.addEventListener('click', () => {
+    const raw = importTextarea?.value ?? '';
+    const parsed = parseDelimitedTable(raw);
+    if (!parsed) {
+      if (importFeedback) {
+        importFeedback.textContent = 'Need at least 2 rows and 2 columns.';
+      }
+      return;
+    }
+    state.headers = parsed.headers;
+    state.rows = parsed.rows;
+    activePresetId = '';
+    syncPresetButtons();
+    renderEditorGrid();
+    updateOutputs();
+    importPanel?.classList.add('hidden');
+    if (importTextarea) importTextarea.value = '';
+    if (importFeedback) importFeedback.textContent = '';
+  });
+
+  sourceUnitEl?.addEventListener('change', () => {
+    state.sourceUnit = sourceUnitEl.value as Unit;
+    updateOutputs();
+  });
+
+  outputUnitEl?.addEventListener('change', () => {
+    state.outputUnitMode = outputUnitEl.value as OutputUnitMode;
+    updateOutputs();
+  });
+
+  stylePresetEl?.addEventListener('change', () => {
+    state.stylePreset = stylePresetEl.value as StylePreset;
+    updateOutputs();
+  });
+
+  titleEl?.addEventListener('input', () => {
+    state.title = titleEl.value;
+    updateOutputs();
+  });
+
+  noteEl?.addEventListener('input', () => {
+    state.note = noteEl.value;
+    updateOutputs();
+  });
+
+  addRowBtn?.addEventListener('click', () => {
+    state.rows.push(Array.from({ length: state.headers.length }, () => ''));
+    activePresetId = '';
+    syncPresetButtons();
+    renderEditorGrid();
+    updateOutputs();
+  });
+
+  addColBtn?.addEventListener('click', () => {
+    state.headers.push(`Col ${state.headers.length + 1}`);
+    state.rows.forEach((row) => row.push(''));
+    activePresetId = '';
+    syncPresetButtons();
+    renderEditorGrid();
+    updateOutputs();
+  });
+
+  copyHtmlBtn?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(currentHtml);
+      const original = copyHtmlBtn.textContent ?? 'Copy HTML';
+      copyHtmlBtn.textContent = 'Copied!';
+      window.setTimeout(() => {
+        copyHtmlBtn.textContent = original;
+      }, 1800);
+    } catch {
+      if (htmlOutput) {
+        const range = document.createRange();
+        range.selectNodeContents(htmlOutput);
+        const selection = window.getSelection();
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+      const original = copyHtmlBtn.textContent ?? 'Copy HTML';
+      copyHtmlBtn.textContent = 'Press Ctrl+C';
+      window.setTimeout(() => {
+        copyHtmlBtn.textContent = original;
+      }, 2200);
+    }
+  });
+
+  downloadCsvBtn?.addEventListener('click', () => {
+    const csv = generateCsv(state.headers, state.rows);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'shopify-size-chart.csv';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  });
+
+  syncPresetButtons();
+  syncControlInputs();
+  renderEditorGrid();
+  updateOutputs();
+</script>

@@ -117,6 +117,30 @@ export function buildBlogPostingNode(params: {
   };
 }
 
+export function buildWebApplicationNode(params: {
+  name: string;
+  description: string;
+  url: string;
+}): JsonLdNode {
+  return {
+    '@type': 'WebApplication',
+    '@id': `${absoluteUrl(params.url)}#webapp`,
+    name: params.name,
+    description: params.description,
+    url: absoluteUrl(params.url),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    inLanguage: siteConfig.locale,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    author: { '@id': `${siteConfig.url}/#person` },
+    publisher: { '@id': `${siteConfig.url}/#person` },
+  };
+}
+
 export function buildWebPageNode(params: {
   name: string;
   description: string;

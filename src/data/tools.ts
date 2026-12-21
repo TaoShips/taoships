@@ -7,5 +7,14 @@ export interface ToolMeta {
   status: 'live' | 'beta';
 }
 
-// Phase 2 registry: add real merchant micro-tools here once built.
-export const tools: ToolMeta[] = [];
+export const tools: ToolMeta[] = [
+  {
+    slug: 'shopify-size-chart-generator',
+    name: 'Shopify HTML Size Chart Generator',
+    description:
+      'Build clean, mobile-friendly HTML size charts with automatic cm/in conversion and paste directly into Shopify product descriptions.',
+    category: 'Shopify · Sizing',
+    relatedAppSlug: 'fitgrid',
+    status: 'live',
+  },
+];

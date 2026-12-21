@@ -4,8 +4,42 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { siteConfig } from '@/config/site';
 import { tools } from '@/data/tools';
+import {
+  buildBreadcrumbNode,
+  buildGraph,
+  buildWebPageNode,
+} from '@/lib/schema';
 
 const hasTools = tools.length > 0;
+
+const stats = [
+  {
+    value: String(tools.length).padStart(2, '0'),
+    label: tools.length === 1 ? 'Free Tool' : 'Free Tools',
+  },
+  {
+    value: '0',
+    label: 'Login Needed',
+  },
+  {
+    value: '100%',
+    label: 'Browser-Side',
+  },
+];
+
+const schema = hasTools
+  ? buildGraph([
+      buildWebPageNode({
+        name: `Tools — ${siteConfig.name}`,
+        description: `Free, no-login browser utilities built by ${siteConfig.author} (${siteConfig.name}).`,
+        url: '/tools',
+      }),
+      buildBreadcrumbNode([
+        { name: 'Home', url: '/' },
+        { name: 'Tools', url: '/tools' },
+      ]),
+    ])
+  : undefined;
 ---
 
 <StudioHubLayout
@@ -13,34 +47,59 @@ const hasTools = tools.length > 0;
   description={`Free, no-login browser utilities built by ${siteConfig.author} (${siteConfig.name}).`}
   canonical="/tools"
   noindex={!hasTools}
+  schema={schema}
 >
   <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Tools' }]} />
 
-  <header class="max-w-2xl">
-    <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-      Utilities
-    </p>
-    <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
-      Tools
-    </h1>
-    <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-      Small, single-purpose browser utilities built to run fast with no sign-up required.
-    </p>
+  <header class="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <div class="max-w-xl">
+      <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
+        Utilities
+      </p>
+      <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
+        Tools
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
+        Small, single-purpose browser utilities built to run fast with no sign-up required.
+      </p>
+    </div>
+
+    {
+      hasTools && (
+        <dl class="card-surface grid grid-cols-3 divide-x divide-[var(--border)] overflow-hidden lg:shrink-0">
+          {stats.map((stat) => (
+            <div class="px-4 py-3 sm:px-5">
+              <dt class="font-mono text-[11px] text-[var(--text-muted)]">
+                {stat.label}
+              </dt>
+              <dd class="mt-0.5 font-mono text-lg font-semibold tabular-nums text-[var(--text)] sm:text-xl">
+                {stat.value}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )
+    }
   </header>
 
   {
     hasTools ? (
-      <section class="mt-10 grid gap-5 sm:grid-cols-2">
+      <section class="mt-8 grid gap-5 sm:grid-cols-2">
         {tools.map((tool) => (
           <a
             href={`/tools/${tool.slug}`}
             class="card-surface group flex flex-col justify-between p-6 transition-colors hover:border-[var(--accent)]"
           >
             <div>
-              <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
-                {tool.category}
-              </p>
-              <h2 class="mt-2.5 text-lg font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+              <div class="flex items-center justify-between gap-3">
+                <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                  {tool.category}
+                </p>
+                <span class="rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+                  Free
+                </span>
+              </div>
+              <h2 class="mt-3 text-lg font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
                 {tool.name}
               </h2>
               <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
