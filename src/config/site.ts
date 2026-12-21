@@ -43,7 +43,7 @@ export interface SiteConfig {
 const social: SocialLinks = {
   github: 'https://github.com/taoships',
   x: 'https://x.com/heytaoships',
-  reddit: 'https://www.reddit.com/user/taoships',
+  reddit: 'https://www.reddit.com/user/heytaoships',
   instagram: 'https://www.instagram.com/taoships',
   shopifyPartner: '',
 };
@@ -87,7 +87,7 @@ export const siteConfig: SiteConfig = {
 export const socialLinkItems = [
   { key: 'github', label: 'GitHub', handle: '@taoships', href: social.github },
   { key: 'x', label: 'X', handle: '@heytaoships', href: social.x },
-  { key: 'reddit', label: 'Reddit', handle: 'u/taoships', href: social.reddit },
+  { key: 'reddit', label: 'Reddit', handle: 'u/heytaoships', href: social.reddit },
   {
     key: 'instagram',
     label: 'Instagram',

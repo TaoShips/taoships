@@ -48,56 +48,83 @@ const hasBody = Boolean(Astro.slots.has('default'));
     />
 
     <!-- Hero + At a Glance Highlights -->
-    <section
-      class:list={[
-        'grid grid-cols-1 gap-8',
-        hasHighlights ? 'lg:grid-cols-12 lg:items-end lg:gap-10' : 'max-w-3xl',
-      ]}
-    >
-      <div class={hasHighlights ? 'lg:col-span-7' : ''}>
-        <div class="flex flex-wrap items-center gap-3">
-          <StatusBadge status={data.status} />
-          {
-            data.version && (
-              <span class="font-mono text-xs text-[var(--text-muted)]">
-                v{data.version}
-              </span>
-            )
-          }
-          <span class="font-mono text-xs text-[var(--text-muted)]">
-            Updated{' '}
-            <time datetime={formatDateIso(data.dateModified)}>
-              {formatDateDisplay(data.dateModified)}
-            </time>
-          </span>
-        </div>
+    <section>
+      <div class="flex flex-wrap items-center gap-3">
+        <StatusBadge status={data.status} />
+        {
+          data.version && (
+            <span class="font-mono text-xs text-[var(--text-muted)]">
+              v{data.version}
+            </span>
+          )
+        }
+        <span class="font-mono text-xs text-[var(--text-muted)]">
+          Updated{' '}
+          <time datetime={formatDateIso(data.dateModified)}>
+            {formatDateDisplay(data.dateModified)}
+          </time>
+        </span>
+      </div>
 
-        <h1 class="mt-5 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-5xl sm:leading-[1.1]">
-          {data.name}
-        </h1>
-        <p class="mt-4 text-lg leading-relaxed text-[var(--text-muted)]">
-          {data.tagline}
-        </p>
+      <h1 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+        {data.name}
+      </h1>
 
-        <div class="mt-7 flex flex-wrap items-center gap-3">
-          {
-            hasShopifyUrl ? (
+      <div
+        class:list={[
+          hasHighlights
+            ? 'mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10'
+            : 'mt-4 max-w-3xl',
+        ]}
+      >
+        <div
+          class={hasHighlights ? 'flex flex-col justify-between lg:col-span-7' : ''}
+        >
+          <div>
+            <p class="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+              {data.tagline}
+            </p>
+
+            <div class="mt-6 flex flex-wrap items-center gap-3">
+              {
+                hasShopifyUrl ? (
+                  <a
+                    href={data.shopifyUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                  >
+                    <span>Install on Shopify</span>
+                    <span aria-hidden="true">&nearr;</span>
+                  </a>
+                ) : (
+                  <span
+                    aria-disabled="true"
+                    class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--text-muted)]"
+                  >
+                    <svg
+                      class="h-4 w-4"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="1.8"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                    <span>Coming Soon on Shopify App Store</span>
+                  </span>
+                )
+              }
               <a
-                href={data.shopifyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-              >
-                <span>Install on Shopify</span>
-                <span aria-hidden="true">&nearr;</span>
-              </a>
-            ) : (
-              <span
-                aria-disabled="true"
-                class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--text-muted)]"
+                href={supportHref}
+                class="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
               >
                 <svg
-                  class="h-4 w-4"
+                  class="h-4 w-4 text-[var(--text-muted)]"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -106,74 +133,55 @@ const hasBody = Boolean(Astro.slots.has('default'));
                   stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <circle cx="12" cy="12" r="9" />
-                  <path d="M12 7v5l3 2" />
+                  <rect width="20" height="16" x="2" y="4" rx="2" />
+                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
                 </svg>
-                <span>Coming Soon on Shopify App Store</span>
-              </span>
+                <span>Contact Support</span>
+              </a>
+            </div>
+          </div>
+
+          {
+            data.pricingSummary && (
+              <p class="mt-6 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+                {data.pricingSummary}
+              </p>
             )
           }
-          <a
-            href={supportHref}
-            class="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
-          >
-            <svg
-              class="h-4 w-4 text-[var(--text-muted)]"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.8"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <rect width="20" height="16" x="2" y="4" rx="2" />
-              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-            </svg>
-            <span>Contact Support</span>
-          </a>
         </div>
 
         {
-          data.pricingSummary && (
-            <p class="mt-4 font-mono text-xs text-[var(--text-muted)]">
-              {data.pricingSummary}
-            </p>
+          hasHighlights && (
+            <aside class="card-surface flex h-full flex-col overflow-hidden lg:col-span-5">
+              <div class="border-b border-[var(--border)] bg-[var(--surface-subtle)]/60 px-5 py-2.5">
+                <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+                  At a glance
+                </p>
+              </div>
+              <ul class="flex-1 divide-y divide-[var(--border)]">
+                {data.highlights.map((item) => (
+                  <li class="flex items-start gap-3 px-5 py-3.5 text-sm text-[var(--text)]">
+                    <svg
+                      class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m9 12 2 2 4-4" />
+                    </svg>
+                    <span class="leading-snug">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </aside>
           )
         }
       </div>
-
-      {
-        hasHighlights && (
-          <aside class="card-surface overflow-hidden lg:col-span-5">
-            <div class="border-b border-[var(--border)] bg-[var(--surface-subtle)]/60 px-5 py-3">
-              <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
-                At a glance
-              </p>
-            </div>
-            <ul class="divide-y divide-[var(--border)]">
-              {data.highlights.map((item) => (
-                <li class="flex items-start gap-3 px-5 py-4 text-sm text-[var(--text)]">
-                  <svg
-                    class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="9" />
-                    <path d="m9 12 2 2 4-4" />
-                  </svg>
-                  <span class="leading-snug">{item}</span>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )
-      }
     </section>
 
     <!-- Demo / MediaFrame -->

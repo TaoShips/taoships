@@ -115,64 +115,163 @@ function convertValue(num: number, from: Unit, to: Unit): string {
   return formatNumber(from === 'in' ? num * CM_PER_INCH : num / CM_PER_INCH);
 }
 
-const SINGLE_NUMBER_RE = /^(\d+(?:\.\d+)?)$/;
-const RANGE_RE = /^(\d+(?:\.\d+)?)\s*[-–—]\s*(\d+(?:\.\d+)?)$/;
+const UNIT_TOKEN_SRC = '(?:in(?:ch(?:es)?)?|["″“”]|cm)';
+const SINGLE_NUMBER_RE = new RegExp(`^(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SRC})?$`, 'i');
+const RANGE_RE = new RegExp(
+  `^(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SRC})?\\s*[-–—]\\s*(\\d+(?:\\.\\d+)?)\\s*(${UNIT_TOKEN_SRC})?$`,
+  'i',
+);
+const HEADER_UNIT_SUFFIX_RE =
+  /\s*\((?:in|cm|inch|inches|in\s*\/\s*cm|cm\s*\/\s*in)\)\s*$/i;
+
+function normalizeUnitToken(token?: string): Unit | null {
+  if (!token) return null;
+  const cleaned = token.trim().toLowerCase();
+  if (cleaned === 'cm') return 'cm';
+  if (cleaned === 'in' || cleaned === 'inch' || cleaned === 'inches' || /^["″“”]$/.test(cleaned)) {
+    return 'in';
+  }
+  return null;
+}
+
+interface ParsedMeasurement {
+  kind: 'single' | 'range';
+  start: number;
+  end?: number;
+  explicitUnit: Unit | null;
+}
+
+function parseMeasurement(raw: string): ParsedMeasurement | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  const rangeMatch = RANGE_RE.exec(trimmed);
+  if (rangeMatch) {
+    const unit1 = normalizeUnitToken(rangeMatch[2]);
+    const unit2 = normalizeUnitToken(rangeMatch[4]);
+    return {
+      kind: 'range',
+      start: Number(rangeMatch[1]),
+      end: Number(rangeMatch[3]),
+      explicitUnit: unit1 ?? unit2,
+    };
+  }
+
+  const singleMatch = SINGLE_NUMBER_RE.exec(trimmed);
+  if (singleMatch) {
+    return {
+      kind: 'single',
+      start: Number(singleMatch[1]),
+      explicitUnit: normalizeUnitToken(singleMatch[2]),
+    };
+  }
+
+  return null;
+}
+
+function formatParsedNumeric(parsed: ParsedMeasurement, from: Unit, to: Unit): string {
+  const effectiveFrom = parsed.explicitUnit ?? from;
+  if (parsed.kind === 'range' && parsed.end !== undefined) {
+    return `${convertValue(parsed.start, effectiveFrom, to)}–${convertValue(parsed.end, effectiveFrom, to)}`;
+  }
+  return convertValue(parsed.start, effectiveFrom, to);
+}
 
 export function isConvertibleMeasurement(raw: string): boolean {
-  const trimmed = raw.trim();
-  return SINGLE_NUMBER_RE.test(trimmed) || RANGE_RE.test(trimmed);
+  return parseMeasurement(raw) !== null;
 }
 
 export function convertMeasurementCell(raw: string, from: Unit, to: Unit): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
 
-  const rangeMatch = RANGE_RE.exec(trimmed);
-  if (rangeMatch) {
-    const start = convertValue(Number(rangeMatch[1]), from, to);
-    const end = convertValue(Number(rangeMatch[2]), from, to);
-    return `${start}–${end} ${to}`;
-  }
+  const parsed = parseMeasurement(trimmed);
+  if (!parsed) return trimmed;
 
-  const singleMatch = SINGLE_NUMBER_RE.exec(trimmed);
-  if (singleMatch) {
-    return `${convertValue(Number(singleMatch[1]), from, to)} ${to}`;
-  }
-
-  return trimmed;
+  return `${formatParsedNumeric(parsed, from, to)} ${to}`;
 }
 
 export function formatDualCell(raw: string, sourceUnit: Unit): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (!isConvertibleMeasurement(trimmed)) return trimmed;
+
+  const parsed = parseMeasurement(trimmed);
+  if (!parsed) return trimmed;
 
   const targetUnit: Unit = sourceUnit === 'in' ? 'cm' : 'in';
-  const primary = convertMeasurementCell(trimmed, sourceUnit, sourceUnit);
-  const secondary = convertMeasurementCell(trimmed, sourceUnit, targetUnit);
-  return `${primary} (${secondary})`;
+  const primary = formatParsedNumeric(parsed, sourceUnit, sourceUnit);
+  const secondary = formatParsedNumeric(parsed, sourceUnit, targetUnit);
+  return `${primary} ${sourceUnit} (${secondary} ${targetUnit})`;
 }
 
-function formatCellForOutput(
+export function cleanHeaderLabel(header: string): string {
+  return header.trim().replace(HEADER_UNIT_SUFFIX_RE, '').trim();
+}
+
+function detectNonMeasurementColumn(header: string): boolean {
+  const base = cleanHeaderLabel(header);
+  return /^(size|us|uk|eu|jp|cn|au|tag|label)$/i.test(base);
+}
+
+function formatCellCompact(
   raw: string,
   colIndex: number,
   sourceUnit: Unit,
   mode: OutputUnitMode,
-  isFootwearSizeColumn: boolean,
+  isNonMeasurementColumn: boolean,
 ): string {
   const trimmed = raw.trim();
   if (!trimmed) return '';
-  if (colIndex === 0 || isFootwearSizeColumn) return trimmed;
-  if (!isConvertibleMeasurement(trimmed)) return trimmed;
+  if (colIndex === 0 || isNonMeasurementColumn) return trimmed;
+
+  const parsed = parseMeasurement(trimmed);
+  if (!parsed) return trimmed;
 
   if (mode === 'dual') {
-    return formatDualCell(trimmed, sourceUnit);
+    const targetUnit: Unit = sourceUnit === 'in' ? 'cm' : 'in';
+    const primary = formatParsedNumeric(parsed, sourceUnit, sourceUnit);
+    const secondary = formatParsedNumeric(parsed, sourceUnit, targetUnit);
+    return `${primary} / ${secondary}`;
   }
-  return convertMeasurementCell(trimmed, sourceUnit, mode);
+
+  return formatParsedNumeric(parsed, sourceUnit, mode);
 }
 
-function detectNonMeasurementColumn(header: string): boolean {
-  return /^(size|us|uk|eu|jp|cn|au|tag|label)$/i.test(header.trim());
+export function buildOutputTable(state: SizeChartState): {
+  headers: string[];
+  rows: string[][];
+} {
+  const { sourceUnit, outputUnitMode, headers, rows } = state;
+  const secondaryUnit: Unit = sourceUnit === 'in' ? 'cm' : 'in';
+  const unitSuffix =
+    outputUnitMode === 'dual'
+      ? ` (${sourceUnit} / ${secondaryUnit})`
+      : ` (${outputUnitMode})`;
+
+  const formattedHeaders = headers.map((header, colIdx) => {
+    const skipUnit = colIdx === 0 || detectNonMeasurementColumn(header);
+    if (skipUnit) return header.trim();
+    const base = cleanHeaderLabel(header);
+    return base ? `${base}${unitSuffix}` : unitSuffix.trim();
+  });
+
+  const formattedRows = rows.map((row) =>
+    headers.map((header, colIdx) => {
+      const skipUnit = detectNonMeasurementColumn(header);
+      return formatCellCompact(
+        row[colIdx] ?? '',
+        colIdx,
+        sourceUnit,
+        outputUnitMode,
+        skipUnit,
+      );
+    }),
+  );
+
+  return {
+    headers: formattedHeaders,
+    rows: formattedRows,
+  };
 }
 
 export function escapeHtml(str: string): string {
@@ -185,14 +284,10 @@ export function escapeHtml(str: string): string {
 }
 
 export function generateShopifyHtml(state: SizeChartState): string {
-  const { title, note, sourceUnit, outputUnitMode, stylePreset, headers, rows } = state;
+  const { title, note, stylePreset } = state;
   const isUnstyled = stylePreset === 'unstyled';
   const isDarkHeader = stylePreset === 'dark-header';
-
-  const unitSuffix =
-    outputUnitMode === 'dual'
-      ? ` (${sourceUnit}/${sourceUnit === 'in' ? 'cm' : 'in'})`
-      : ` (${outputUnitMode})`;
+  const output = buildOutputTable(state);
 
   const lines: string[] = [];
 
@@ -204,25 +299,15 @@ export function generateShopifyHtml(state: SizeChartState): string {
     lines.push('  <table>');
     lines.push('    <thead>');
     lines.push('      <tr>');
-    headers.forEach((header, colIdx) => {
-      const skipUnit = colIdx === 0 || detectNonMeasurementColumn(header);
-      const label = skipUnit ? header.trim() : `${header.trim()}${unitSuffix}`;
+    output.headers.forEach((label) => {
       lines.push(`        <th scope="col">${escapeHtml(label)}</th>`);
     });
     lines.push('      </tr>');
     lines.push('    </thead>');
     lines.push('    <tbody>');
-    rows.forEach((row) => {
+    output.rows.forEach((row) => {
       lines.push('      <tr>');
-      headers.forEach((header, colIdx) => {
-        const skipUnit = detectNonMeasurementColumn(header);
-        const value = formatCellForOutput(
-          row[colIdx] ?? '',
-          colIdx,
-          sourceUnit,
-          outputUnitMode,
-          skipUnit,
-        );
+      row.forEach((value) => {
         lines.push(`        <td>${escapeHtml(value)}</td>`);
       });
       lines.push('      </tr>');
@@ -241,9 +326,7 @@ export function generateShopifyHtml(state: SizeChartState): string {
   const headerBorder = isDarkHeader ? '#0F172A' : '#E2E8F0';
   const rowAltBg = '#FAFAFA';
 
-  lines.push(
-    '<div style="margin:16px 0;font-family:inherit;color:#0F172A;">',
-  );
+  lines.push('<div style="margin:16px 0;font-family:inherit;color:#0F172A;">');
   if (title.trim()) {
     lines.push(
       `  <h3 style="margin:0 0 10px;font-size:16px;font-weight:600;line-height:1.4;color:#0F172A;">${escapeHtml(title.trim())}</h3>`,
@@ -255,9 +338,7 @@ export function generateShopifyHtml(state: SizeChartState): string {
   );
   lines.push('      <thead>');
   lines.push(`        <tr style="background:${headerBg};color:${headerText};">`);
-  headers.forEach((header, colIdx) => {
-    const skipUnit = colIdx === 0 || detectNonMeasurementColumn(header);
-    const label = skipUnit ? header.trim() : `${header.trim()}${unitSuffix}`;
+  output.headers.forEach((label, colIdx) => {
     const align = colIdx === 0 ? 'left' : 'center';
     lines.push(
       `          <th scope="col" style="padding:10px 12px;text-align:${align};font-weight:600;border-bottom:1px solid ${headerBorder};white-space:nowrap;">${escapeHtml(label)}</th>`,
@@ -266,20 +347,12 @@ export function generateShopifyHtml(state: SizeChartState): string {
   lines.push('        </tr>');
   lines.push('      </thead>');
   lines.push('      <tbody>');
-  rows.forEach((row, rowIdx) => {
+  output.rows.forEach((row, rowIdx) => {
     const bgStyle = rowIdx % 2 === 1 ? `background:${rowAltBg};` : '';
-    const isLast = rowIdx === rows.length - 1;
+    const isLast = rowIdx === output.rows.length - 1;
     const borderBottom = isLast ? 'none' : '1px solid #E2E8F0';
     lines.push(`        <tr style="${bgStyle}">`);
-    headers.forEach((header, colIdx) => {
-      const skipUnit = detectNonMeasurementColumn(header);
-      const value = formatCellForOutput(
-        row[colIdx] ?? '',
-        colIdx,
-        sourceUnit,
-        outputUnitMode,
-        skipUnit,
-      );
+    row.forEach((value, colIdx) => {
       const align = colIdx === 0 ? 'left' : 'center';
       const weight = colIdx === 0 ? 'font-weight:600;color:#0F172A;' : 'color:#334155;';
       lines.push(
@@ -301,7 +374,7 @@ export function generateShopifyHtml(state: SizeChartState): string {
   return lines.join('\n');
 }
 
-function splitCsvLine(line: string): string[] {
+function splitDelimitedLine(line: string, delimiter: ',' | ';'): string[] {
   const result: string[] = [];
   let current = '';
   let inQuotes = false;
@@ -315,7 +388,7 @@ function splitCsvLine(line: string): string[] {
       } else {
         inQuotes = !inQuotes;
       }
-    } else if (char === ',' && !inQuotes) {
+    } else if (char === delimiter && !inQuotes) {
       result.push(current.trim());
       current = '';
     } else {
@@ -333,17 +406,29 @@ export function parseDelimitedTable(
     .replace(/\r\n/g, '\n')
     .replace(/\r/g, '\n')
     .split('\n')
-    .map((line) => line.trim())
+    .map((line) => line.replace(/^\s+|\s+$/g, ''))
     .filter((line) => line.length > 0);
 
   if (rawLines.length < 2) return null;
 
-  const isTsv = rawLines[0].includes('\t');
-  const parsed = rawLines.map((line) =>
-    isTsv ? line.split('\t').map((cell) => cell.trim()) : splitCsvLine(line),
-  );
+  const first = rawLines[0];
+  let parsed: string[][];
+  if (first.includes('\t')) {
+    parsed = rawLines.map((line) => line.split('\t').map((cell) => cell.trim()));
+  } else if (first.includes(',')) {
+    parsed = rawLines.map((line) => splitDelimitedLine(line, ','));
+  } else if (first.includes(';')) {
+    parsed = rawLines.map((line) => splitDelimitedLine(line, ';'));
+  } else {
+    return null;
+  }
 
-  const maxCols = Math.max(...parsed.map((row) => row.length));
+  let maxCols = Math.max(...parsed.map((row) => row.length));
+  while (maxCols > 0) {
+    const isTrailingColEmpty = parsed.every((row) => (row[maxCols - 1] ?? '').trim() === '');
+    if (!isTrailingColEmpty) break;
+    maxCols -= 1;
+  }
   if (maxCols < 2) return null;
 
   const normalize = (row: string[]) =>
