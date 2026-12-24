@@ -1,3 +1,15 @@
+export interface ReturnCostBreakdown {
+  outboundShipping: number;
+  returnLabel: number;
+  handlingAndWriteoff: number;
+}
+
+export const DEFAULT_COST_BREAKDOWN: ReturnCostBreakdown = {
+  outboundShipping: 6,
+  returnLabel: 7,
+  handlingAndWriteoff: 5,
+};
+
 export interface ReturnCostInputs {
   monthlyOrders: number;
   averageOrderValue: number;
@@ -142,6 +154,47 @@ export function calculateReturnCosts(rawInputs: ReturnCostInputs): ReturnCostMet
     annualRecoveredRevenue,
     returnsToBreakEven,
     roiMultiple,
+  };
+}
+
+export function scaleBreakdownToTotal(
+  totalPerReturn: number,
+  base: ReturnCostBreakdown = DEFAULT_COST_BREAKDOWN,
+): ReturnCostBreakdown {
+  const safeTotal = clampNonNegative(totalPerReturn);
+  const baseTotal =
+    base.outboundShipping + base.returnLabel + base.handlingAndWriteoff;
+  if (baseTotal <= 0 || safeTotal === 0) {
+    return { outboundShipping: 0, returnLabel: 0, handlingAndWriteoff: 0 };
+  }
+  const outbound = Math.round((safeTotal * (base.outboundShipping / baseTotal)) * 10) / 10;
+  const label = Math.round((safeTotal * (base.returnLabel / baseTotal)) * 10) / 10;
+  const handling = Math.max(0, Math.round((safeTotal - outbound - label) * 10) / 10);
+  return {
+    outboundShipping: outbound,
+    returnLabel: label,
+    handlingAndWriteoff: handling,
+  };
+}
+
+export function calculateBreakdownLosses(
+  sizingReturnsMonthly: number,
+  breakdown: ReturnCostBreakdown,
+): {
+  outboundMonthly: number;
+  returnLabelMonthly: number;
+  handlingMonthly: number;
+  totalPerReturn: number;
+} {
+  const outbound = clampNonNegative(breakdown.outboundShipping);
+  const label = clampNonNegative(breakdown.returnLabel);
+  const handling = clampNonNegative(breakdown.handlingAndWriteoff);
+  const safeReturns = clampNonNegative(sizingReturnsMonthly);
+  return {
+    outboundMonthly: safeReturns * outbound,
+    returnLabelMonthly: safeReturns * label,
+    handlingMonthly: safeReturns * handling,
+    totalPerReturn: Math.round((outbound + label + handling) * 10) / 10,
   };
 }
 

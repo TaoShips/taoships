@@ -1,11 +1,17 @@
 ---
-import { getCollection, render, type CollectionEntry } from 'astro:content';
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import EditorialProseLayout from '@/layouts/EditorialProseLayout.astro';
+import ToolCta from '@/components/ToolCta.astro';
 import { siteConfig } from '@/config/site';
+import { formatDateDisplay, formatDateIso } from '@/lib/dates';
 import {
   buildBlogPostingNode,
   buildBreadcrumbNode,
+  buildFaqPageNode,
   buildGraph,
+  buildHowToNode,
+  buildOrganizationNode,
+  buildPersonNode,
 } from '@/lib/schema';
 
 export async function getStaticPaths() {
@@ -24,7 +30,26 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const pageUrl = `/blog/${post.id}`;
 
-const schema = buildGraph([
+const fitgridApp = await getEntry('apps', 'fitgrid');
+const fitgridShopifyUrl = fitgridApp?.data.shopifyUrl ?? '';
+
+const categoryLabelMap: Record<CollectionEntry<'blog'>['data']['category'], string> = {
+  comparison: 'Comparison',
+  benchmark: 'Benchmark',
+  guide: 'Merchant Guide',
+  story: 'Build Note',
+};
+
+const tocHeadings = [
+  ...headings,
+  ...(post.data.faqs.length > 0
+    ? [{ depth: 2, slug: 'faq', text: 'Frequently asked questions' }]
+    : []),
+];
+
+const schemaNodes = [
+  buildOrganizationNode(),
+  buildPersonNode(),
   buildBlogPostingNode({
     title: post.data.title,
     description: post.data.description,
@@ -38,7 +63,21 @@ const schema = buildGraph([
     { name: 'Blog', url: '/blog' },
     { name: post.data.title, url: pageUrl },
   ]),
-]);
+  ...(post.data.faqs.length > 0 ? [buildFaqPageNode(post.data.faqs)] : []),
+  ...(post.data.howToSteps.length > 0
+    ? [
+        buildHowToNode({
+          name: post.data.title,
+          description: post.data.description,
+          url: pageUrl,
+          steps: post.data.howToSteps,
+        }),
+      ]
+    : []),
+];
+
+const schema = buildGraph(schemaNodes);
+const hasCallout = Boolean(post.data.methodology || post.data.disclosure);
 ---
 
 <EditorialProseLayout
@@ -47,12 +86,12 @@ const schema = buildGraph([
   canonical={pageUrl}
   ogImage={post.data.ogImage}
   ogType="article"
-  eyebrow="Blog"
+  eyebrow={`Blog · ${categoryLabelMap[post.data.category]}`}
   heading={post.data.title}
   lead={post.data.description}
   datePublished={post.data.datePublished}
   dateModified={post.data.dateModified}
-  headings={headings}
+  headings={tocHeadings}
   breadcrumbs={[
     { label: 'Home', href: '/' },
     { label: 'Blog', href: '/blog' },
@@ -60,5 +99,117 @@ const schema = buildGraph([
   ]}
   schema={schema}
 >
+  {
+    hasCallout && (
+      <aside
+        aria-label="Testing methodology and disclosure"
+        class="not-prose mb-8 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-5 text-sm leading-relaxed text-[var(--text-muted)]"
+      >
+        <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--accent)]">
+          Methodology &amp; Disclosure
+        </p>
+        {post.data.disclosure && (
+          <p class="mt-2 text-[var(--text)]">{post.data.disclosure}</p>
+        )}
+        {post.data.methodology && (
+          <dl class="mt-3 grid gap-2 border-t border-[var(--border)] pt-3 text-xs sm:grid-cols-2">
+            <div>
+              <dt class="font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                Verified Date
+              </dt>
+              <dd class="mt-0.5 font-mono text-[var(--text)]">
+                <time datetime={formatDateIso(post.data.methodology.verifiedDate)}>
+                  {formatDateDisplay(post.data.methodology.verifiedDate)}
+                </time>
+              </dd>
+            </div>
+            <div>
+              <dt class="font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                Test Environment
+              </dt>
+              <dd class="mt-0.5 font-mono text-[var(--text)]">
+                {post.data.methodology.theme}
+              </dd>
+            </div>
+            <div class="sm:col-span-2">
+              <dt class="font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                Verification Scope
+              </dt>
+              <dd class="mt-0.5 text-[var(--text-muted)]">
+                {post.data.methodology.sources}
+              </dd>
+            </div>
+          </dl>
+        )}
+      </aside>
+    )
+  }
+
   <Content />
+
+  {
+    post.data.faqs.length > 0 && (
+      <section class="not-prose mt-14 border-t border-[var(--border)] pt-10">
+        <h2
+          id="faq"
+          class="text-2xl font-semibold tracking-tight text-[var(--text)]"
+        >
+          Frequently asked questions
+        </h2>
+        <div class="card-surface mt-5 divide-y divide-[var(--border)] overflow-hidden">
+          {post.data.faqs.map((faq, index) => (
+            <details class="group" open={index === 0}>
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 p-5 text-sm font-semibold text-[var(--text)] transition-colors hover:bg-[var(--surface-subtle)]/60">
+                <span>{faq.question}</span>
+                <svg
+                  class="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-150 group-open:rotate-180"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </summary>
+              <div class="px-5 pb-5 text-sm leading-relaxed text-[var(--text-muted)]">
+                {faq.answer}
+              </div>
+            </details>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  {
+    post.data.showAppCta && (
+      <div
+        class="not-prose mt-12"
+        data-app-accent
+        style="--app-accent-light: #059669; --app-accent-dark: #10B981;"
+      >
+        <ToolCta
+          eyebrow="Built by TaoShips · Shopify OS 2.0 App"
+          title={
+            post.data.ctaTitle ??
+            'Want native zero-flicker size charts without theme code residue?'
+          }
+          description={
+            post.data.ctaDescription ??
+            'FitGrid renders accessible HTML tables from Shopify Metaobjects with auto cm/in conversion, in-browser size recommendations (zero shopper PII), AND/OR targeting rules, and flat-rate pricing.'
+          }
+          ctaLabel="Explore FitGrid →"
+          href="/apps/fitgrid"
+          installUrl={fitgridShopifyUrl}
+          installLabel="Install FitGrid Free ↗"
+          utmMedium="blog"
+          utmCampaign={post.id}
+          sourcePage={pageUrl}
+        />
+      </div>
+    )
+  }
 </EditorialProseLayout>

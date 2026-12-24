@@ -136,11 +136,41 @@ const blog = defineCollection({
   schema: z.object({
     title: z.string(),
     description: z.string(),
+    category: z
+      .enum(['comparison', 'benchmark', 'guide', 'story'])
+      .default('guide'),
     datePublished: z.coerce.date(),
     dateModified: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     draft: z.boolean().default(false),
     ogImage: z.string().optional(),
+    disclosure: z.string().optional(),
+    methodology: z
+      .object({
+        verifiedDate: z.coerce.date(),
+        theme: z.string().default('Shopify Dawn (OS 2.0)'),
+        sources: z.string(),
+      })
+      .optional(),
+    faqs: z
+      .array(
+        z.object({
+          question: z.string(),
+          answer: z.string(),
+        }),
+      )
+      .default([]),
+    howToSteps: z
+      .array(
+        z.object({
+          name: z.string(),
+          text: z.string(),
+        }),
+      )
+      .default([]),
+    showAppCta: z.boolean().default(true),
+    ctaTitle: z.string().optional(),
+    ctaDescription: z.string().optional(),
   }),
 });
 

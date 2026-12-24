@@ -335,15 +335,47 @@ const schema = buildGraph([
         <span class="font-mono text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
           Live Preview
         </span>
-        <span id="preview-caption" class="font-mono text-[11px] text-[var(--text-muted)]">
-          Rendered on light storefront background
-        </span>
+        <div class="flex items-center gap-2">
+          <div
+            id="preview-viewport-toggle"
+            role="group"
+            aria-label="Preview viewport width"
+            class="inline-flex rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-0.5 font-mono text-[11px]"
+          >
+            <button
+              type="button"
+              data-viewport="desktop"
+              aria-pressed="true"
+              class="rounded-md bg-[var(--surface)] px-2.5 py-1 font-medium text-[var(--text)] shadow-xs transition-colors"
+            >
+              Desktop
+            </button>
+            <button
+              type="button"
+              data-viewport="mobile"
+              aria-pressed="false"
+              class="rounded-md px-2.5 py-1 text-[var(--text-muted)] transition-colors hover:text-[var(--text)]"
+            >
+              Mobile (375px)
+            </button>
+          </div>
+        </div>
       </div>
-      <div
-        id="live-preview"
-        class="mt-2 min-h-[180px] overflow-x-auto rounded-lg border border-[var(--border)] bg-white p-4 text-[#0F172A]"
-        set:html={initialHtml}
-      ></div>
+      <div class="mt-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-3 sm:p-4">
+        <div
+          id="preview-frame"
+          class="mx-auto w-full transition-[max-width] duration-200"
+        >
+          <div
+            id="live-preview"
+            class="min-h-[180px] overflow-x-auto rounded-lg border border-[var(--border)] bg-white p-4 text-[#0F172A]"
+            set:html={initialHtml}
+          ></div>
+        </div>
+        <p id="preview-caption" class="mt-2 text-right font-mono text-[11px] text-[var(--text-muted)]">
+          Desktop width &middot; rendered on light storefront background
+        </p>
+      </div>
     </div>
 
     <!-- Generated HTML Code -->
@@ -371,6 +403,19 @@ const schema = buildGraph([
       </div>
 
       <pre class="mt-2 max-h-[300px] flex-1 overflow-auto rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] p-4 font-mono text-xs leading-relaxed text-[var(--text)]"><code id="html-output">{initialHtml}</code></pre>
+
+      <p class="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 px-3.5 py-2.5 text-xs text-[var(--text-muted)]">
+        <span>
+          Updating 10+ products? Static HTML must be pasted per product and cannot toggle
+          <code class="font-mono text-[11px]">cm/in</code> live.
+        </span>
+        <a
+          href="/apps/fitgrid"
+          class="shrink-0 font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+        >
+          Automate with FitGrid &rarr;
+        </a>
+      </p>
     </div>
   </div>
 
@@ -439,6 +484,21 @@ const schema = buildGraph([
         </p>
       </article>
     </div>
+
+    <div class="card-surface mt-6 p-5 sm:p-6">
+      <h3 class="text-base font-semibold tracking-tight text-[var(--text)]">
+        Best practices for Shopify Dawn &amp; OS 2.0 themes
+      </h3>
+      <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+        Every table generated here wraps the <code class="font-mono text-xs">&lt;table&gt;</code> inside an
+        <code class="font-mono text-xs">overflow-x:auto</code> container so wide 5-column charts (such as dresses or
+        US/UK/EU shoes) scroll smoothly on 375px mobile screens without breaking your Dawn product page layout. Use
+        <strong>Clean Minimal</strong> when you want consistent borders out of the box, or switch to
+        <strong>Unstyled Semantic</strong> if your theme already styles product description tables via CSS. Because
+        the markup is plain static HTML, search engines and AI shopping assistants can read every measurement directly
+        without executing JavaScript.
+      </p>
+    </div>
   </div>
 
   <div>
@@ -503,7 +563,15 @@ const schema = buildGraph([
       </h2>
       <p class="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
         Managing a larger apparel catalog? See how FitGrid handles reusable size charts,
-        targeting rules, and interactive unit toggles natively on Shopify OS 2.0.
+        targeting rules, and interactive unit toggles natively on Shopify OS 2.0, or
+        estimate how much fit returns cost your store with our{' '}
+        <a
+          href="/tools/apparel-return-cost-calculator"
+          class="text-[var(--accent)] hover:underline"
+        >
+          Apparel Return Cost Calculator
+        </a>
+        .
       </p>
       <a
         href="/apps/fitgrid"
@@ -602,6 +670,7 @@ const schema = buildGraph([
   };
 
   let activePresetId = defaultPreset.id;
+  let previewViewport: 'desktop' | 'mobile' = 'desktop';
   let currentHtml = '';
   let copyResetTimer: number | undefined;
 
@@ -627,6 +696,8 @@ const schema = buildGraph([
   const statRows = document.getElementById('stat-rows');
   const statCols = document.getElementById('stat-cols');
   const statSize = document.getElementById('stat-size');
+  const previewViewportToggle = document.getElementById('preview-viewport-toggle');
+  const previewFrame = document.getElementById('preview-frame');
   const previewCaption = document.getElementById('preview-caption');
   const livePreview = document.getElementById('live-preview');
   const htmlOutput = document.getElementById('html-output');
@@ -655,6 +726,35 @@ const schema = buildGraph([
     if (noteEl) noteEl.value = state.note;
   }
 
+  function syncPreviewViewport() {
+    previewViewportToggle
+      ?.querySelectorAll<HTMLButtonElement>('[data-viewport]')
+      .forEach((btn) => {
+        const isActive = btn.dataset.viewport === previewViewport;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.classList.toggle('bg-[var(--surface)]', isActive);
+        btn.classList.toggle('font-medium', isActive);
+        btn.classList.toggle('text-[var(--text)]', isActive);
+        btn.classList.toggle('shadow-xs', isActive);
+        btn.classList.toggle('text-[var(--text-muted)]', !isActive);
+      });
+
+    if (previewFrame) {
+      previewFrame.classList.toggle('max-w-[375px]', previewViewport === 'mobile');
+      previewFrame.classList.toggle('w-full', true);
+    }
+
+    if (previewCaption) {
+      const widthLabel =
+        previewViewport === 'mobile' ? '375px mobile viewport' : 'Desktop width';
+      const styleLabel =
+        state.stylePreset === 'unstyled'
+          ? 'simulated theme styles (copied HTML has 0 inline CSS)'
+          : 'rendered on light storefront background';
+      previewCaption.textContent = `${widthLabel} · ${styleLabel}`;
+    }
+  }
+
   function updateOutputs() {
     currentHtml = generateShopifyHtml(state);
     if (htmlOutput) htmlOutput.textContent = currentHtml;
@@ -662,12 +762,7 @@ const schema = buildGraph([
       livePreview.classList.toggle('preview-unstyled', state.stylePreset === 'unstyled');
       livePreview.innerHTML = currentHtml;
     }
-    if (previewCaption) {
-      previewCaption.textContent =
-        state.stylePreset === 'unstyled'
-          ? 'Simulated theme styles — copied HTML has zero inline CSS'
-          : 'Rendered on light storefront background';
-    }
+    syncPreviewViewport();
     if (statRows) statRows.textContent = String(state.rows.length);
     if (statCols) statCols.textContent = String(state.headers.length);
     if (statSize) {
@@ -915,6 +1010,17 @@ const schema = buildGraph([
     link.remove();
     URL.revokeObjectURL(url);
   });
+
+  previewViewportToggle
+    ?.querySelectorAll<HTMLButtonElement>('[data-viewport]')
+    .forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const next = btn.dataset.viewport;
+        if (next !== 'desktop' && next !== 'mobile') return;
+        previewViewport = next;
+        syncPreviewViewport();
+      });
+    });
 
   syncPresetButtons();
   syncControlInputs();

@@ -10,7 +10,9 @@ import {
   buildWebApplicationNode,
 } from '@/lib/schema';
 import {
+  DEFAULT_COST_BREAKDOWN,
   STORE_PRESETS,
+  calculateBreakdownLosses,
   calculateReturnCosts,
   formatCount,
   formatCurrency,
@@ -23,6 +25,10 @@ const fitgridShopifyUrl = fitgridApp?.data.shopifyUrl ?? '';
 const initialPreset = STORE_PRESETS[1]; // Growing Store
 const initialInputs = initialPreset.inputs;
 const initialMetrics = calculateReturnCosts(initialInputs);
+const initialBreakdown = calculateBreakdownLosses(
+  initialMetrics.sizingReturnsMonthly,
+  DEFAULT_COST_BREAKDOWN,
+);
 
 const faqs = [
   {
@@ -281,6 +287,56 @@ const schema = buildGraph([
         <p class="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
           Shipping label + outbound subsidy + handling/restocking (default $18).
         </p>
+
+        <details class="mt-2.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70">
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 font-mono text-[11px] text-[var(--text-muted)] hover:text-[var(--text)]">
+            <span>Customize per-return cost breakdown</span>
+            <span id="breakdown-sum-badge" class="text-[var(--accent)]">
+              ${DEFAULT_COST_BREAKDOWN.outboundShipping} + ${DEFAULT_COST_BREAKDOWN.returnLabel} + ${DEFAULT_COST_BREAKDOWN.handlingAndWriteoff}
+            </span>
+          </summary>
+          <div class="grid grid-cols-3 gap-2 border-t border-[var(--border)] p-3">
+            <div>
+              <label for="input-cost-outbound" class="block font-mono text-[10px] text-[var(--text-muted)]">
+                Outbound ($)
+              </label>
+              <input
+                id="input-cost-outbound"
+                type="number"
+                min="0"
+                step="0.5"
+                value={DEFAULT_COST_BREAKDOWN.outboundShipping}
+                class="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="input-cost-label" class="block font-mono text-[10px] text-[var(--text-muted)]">
+                Return label ($)
+              </label>
+              <input
+                id="input-cost-label"
+                type="number"
+                min="0"
+                step="0.5"
+                value={DEFAULT_COST_BREAKDOWN.returnLabel}
+                class="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label for="input-cost-handling" class="block font-mono text-[10px] text-[var(--text-muted)]">
+                Handling/loss ($)
+              </label>
+              <input
+                id="input-cost-handling"
+                type="number"
+                min="0"
+                step="0.5"
+                value={DEFAULT_COST_BREAKDOWN.handlingAndWriteoff}
+                class="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 font-mono text-xs tabular-nums text-[var(--text)] focus:border-[var(--accent)] focus:outline-none"
+              />
+            </div>
+          </div>
+        </details>
       </div>
     </div>
 
@@ -404,6 +460,17 @@ const schema = buildGraph([
           </dd>
         </div>
         <div class="flex items-center justify-between gap-4 px-5 py-3.5">
+          <dt class="text-[var(--text-muted)]">Direct cash loss split</dt>
+          <dd
+            id="metric-loss-split"
+            class="text-right font-mono text-xs tabular-nums text-[var(--text-muted)]"
+          >
+            Outbound {formatCurrency(initialBreakdown.outboundMonthly)} &middot; Label{' '}
+            {formatCurrency(initialBreakdown.returnLabelMonthly)} &middot; Handling{' '}
+            {formatCurrency(initialBreakdown.handlingMonthly)}
+          </dd>
+        </div>
+        <div class="flex items-center justify-between gap-4 px-5 py-3.5">
           <dt class="text-[var(--text-muted)]">Refunded revenue at risk</dt>
           <dd id="metric-refunded-rev" class="font-mono font-medium tabular-nums text-[var(--text)]">
             {formatCurrency(initialMetrics.monthlyRefundedRevenue)} / mo
@@ -443,6 +510,18 @@ const schema = buildGraph([
         Copy Summary
       </button>
     </div>
+
+    <p class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)]/70 px-3.5 py-2.5 text-xs text-[var(--text-muted)]">
+      <span id="hook-breakeven-text">
+        Avoiding just <strong>{initialMetrics.returnsToBreakEven} sizing return{initialMetrics.returnsToBreakEven === 1 ? '' : 's'}/mo</strong> covers a flat-rate size chart plan ({initialMetrics.roiMultiple.toFixed(1)}x direct-cost ROI).
+      </span>
+      <a
+        href="/apps/fitgrid"
+        class="shrink-0 font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+      >
+        See FitGrid plans &rarr;
+      </a>
+    </p>
   </div>
 
   <!-- FitGrid Conversion CTA -->
@@ -619,16 +698,21 @@ const schema = buildGraph([
 <script>
   import { trackToolUse } from '@/lib/analytics';
   import {
+    DEFAULT_COST_BREAKDOWN,
     STORE_PRESETS,
+    calculateBreakdownLosses,
     calculateReturnCosts,
     formatCount,
     formatCurrency,
     formatShareSummary,
+    scaleBreakdownToTotal,
+    type ReturnCostBreakdown,
     type ReturnCostInputs,
   } from '@/lib/returnCostCalculator';
 
   const defaultPreset = STORE_PRESETS[1];
   const state: ReturnCostInputs = { ...defaultPreset.inputs };
+  const breakdown: ReturnCostBreakdown = { ...DEFAULT_COST_BREAKDOWN };
   let activePresetId = defaultPreset.id;
   let copyTimer: number | undefined;
   let latestSummary = '';
@@ -651,6 +735,10 @@ const schema = buildGraph([
   const sizingShareSlider = document.getElementById('slider-sizing-share') as HTMLInputElement | null;
   const sizingShareLabel = document.getElementById('label-sizing-share');
   const costPerReturnEl = document.getElementById('input-cost-per-return') as HTMLInputElement | null;
+  const costOutboundEl = document.getElementById('input-cost-outbound') as HTMLInputElement | null;
+  const costLabelEl = document.getElementById('input-cost-label') as HTMLInputElement | null;
+  const costHandlingEl = document.getElementById('input-cost-handling') as HTMLInputElement | null;
+  const breakdownSumBadge = document.getElementById('breakdown-sum-badge');
   const reductionEl = document.getElementById('input-reduction') as HTMLInputElement | null;
   const reductionSlider = document.getElementById('slider-reduction') as HTMLInputElement | null;
   const reductionLabel = document.getElementById('label-reduction');
@@ -662,10 +750,12 @@ const schema = buildGraph([
   const kpiMonthlySavings = document.getElementById('kpi-monthly-savings');
   const metricTotalReturns = document.getElementById('metric-total-returns');
   const metricSizingReturns = document.getElementById('metric-sizing-returns');
+  const metricLossSplit = document.getElementById('metric-loss-split');
   const metricRefundedRev = document.getElementById('metric-refunded-rev');
   const metricRecoveredRev = document.getElementById('metric-recovered-rev');
   const metricBreakeven = document.getElementById('metric-breakeven');
   const metricRoi = document.getElementById('metric-roi');
+  const hookBreakevenText = document.getElementById('hook-breakeven-text');
   const copySummaryBtn = document.getElementById('copy-summary-btn');
 
   function syncPresetButtons() {
@@ -682,6 +772,15 @@ const schema = buildGraph([
     });
   }
 
+  function syncBreakdownInputs() {
+    if (costOutboundEl) costOutboundEl.value = String(breakdown.outboundShipping);
+    if (costLabelEl) costLabelEl.value = String(breakdown.returnLabel);
+    if (costHandlingEl) costHandlingEl.value = String(breakdown.handlingAndWriteoff);
+    if (breakdownSumBadge) {
+      breakdownSumBadge.textContent = `$${breakdown.outboundShipping} + $${breakdown.returnLabel} + $${breakdown.handlingAndWriteoff}`;
+    }
+  }
+
   function syncInputsFromState() {
     if (ordersEl) ordersEl.value = String(state.monthlyOrders);
     if (aovEl) aovEl.value = String(state.averageOrderValue);
@@ -690,6 +789,7 @@ const schema = buildGraph([
     if (sizingShareEl) sizingShareEl.value = String(state.sizingSharePct);
     if (sizingShareSlider) sizingShareSlider.value = String(state.sizingSharePct);
     if (costPerReturnEl) costPerReturnEl.value = String(state.costPerReturn);
+    syncBreakdownInputs();
     if (reductionEl) reductionEl.value = String(state.reductionPct);
     if (reductionSlider) reductionSlider.value = String(Math.min(50, state.reductionPct));
     if (appCostEl) appCostEl.value = String(state.appMonthlyCost);
@@ -697,6 +797,7 @@ const schema = buildGraph([
 
   function render() {
     const metrics = calculateReturnCosts(state);
+    const split = calculateBreakdownLosses(metrics.sizingReturnsMonthly, breakdown);
     latestSummary = formatShareSummary(state, metrics);
 
     if (returnRateLabel) returnRateLabel.textContent = `${state.returnRatePct}%`;
@@ -719,6 +820,9 @@ const schema = buildGraph([
     if (metricSizingReturns) {
       metricSizingReturns.textContent = `${formatCount(metrics.sizingReturnsMonthly)} / mo (${formatCount(metrics.sizingReturnsAnnual)} / yr)`;
     }
+    if (metricLossSplit) {
+      metricLossSplit.textContent = `Outbound ${formatCurrency(split.outboundMonthly)} · Label ${formatCurrency(split.returnLabelMonthly)} · Handling ${formatCurrency(split.handlingMonthly)}`;
+    }
     if (metricRefundedRev) {
       metricRefundedRev.textContent = `${formatCurrency(metrics.monthlyRefundedRevenue)} / mo`;
     }
@@ -730,6 +834,13 @@ const schema = buildGraph([
     }
     if (metricRoi) {
       metricRoi.textContent = `${metrics.roiMultiple.toFixed(1)}x`;
+    }
+    if (hookBreakevenText) {
+      const noun = metrics.returnsToBreakEven === 1 ? 'return' : 'returns';
+      hookBreakevenText.innerHTML =
+        metrics.returnsToBreakEven > 0
+          ? `Avoiding just <strong>${metrics.returnsToBreakEven} sizing ${noun}/mo</strong> covers a flat-rate size chart plan (${metrics.roiMultiple.toFixed(1)}x direct-cost ROI).`
+          : 'Enter your store numbers above to see break-even ROI vs. a flat-rate size chart plan.';
     }
   }
 
@@ -779,7 +890,46 @@ const schema = buildGraph([
   bindSlider(returnRateSlider, returnRateEl, 'returnRatePct');
   bindNumberInput(sizingShareEl, 'sizingSharePct', sizingShareSlider);
   bindSlider(sizingShareSlider, sizingShareEl, 'sizingSharePct');
-  bindNumberInput(costPerReturnEl, 'costPerReturn');
+
+  costPerReturnEl?.addEventListener('input', () => {
+    const val = Number(costPerReturnEl.value);
+    state.costPerReturn = Number.isFinite(val) ? Math.max(0, val) : 0;
+    Object.assign(breakdown, scaleBreakdownToTotal(state.costPerReturn, breakdown));
+    syncBreakdownInputs();
+    clearActivePreset();
+    markCalculatorUsed();
+    render();
+  });
+
+  function bindBreakdownInput(
+    el: HTMLInputElement | null,
+    key: keyof ReturnCostBreakdown,
+  ) {
+    el?.addEventListener('input', () => {
+      const val = Number(el.value);
+      breakdown[key] = Number.isFinite(val) ? Math.max(0, val) : 0;
+      const total =
+        Math.round(
+          (breakdown.outboundShipping +
+            breakdown.returnLabel +
+            breakdown.handlingAndWriteoff) *
+            10,
+        ) / 10;
+      state.costPerReturn = total;
+      if (costPerReturnEl) costPerReturnEl.value = String(total);
+      if (breakdownSumBadge) {
+        breakdownSumBadge.textContent = `$${breakdown.outboundShipping} + $${breakdown.returnLabel} + $${breakdown.handlingAndWriteoff}`;
+      }
+      clearActivePreset();
+      markCalculatorUsed();
+      render();
+    });
+  }
+
+  bindBreakdownInput(costOutboundEl, 'outboundShipping');
+  bindBreakdownInput(costLabelEl, 'returnLabel');
+  bindBreakdownInput(costHandlingEl, 'handlingAndWriteoff');
+
   bindNumberInput(reductionEl, 'reductionPct', reductionSlider);
   bindSlider(reductionSlider, reductionEl, 'reductionPct');
 
@@ -794,6 +944,7 @@ const schema = buildGraph([
       const preset = STORE_PRESETS.find((p) => p.id === btn.dataset.presetId);
       if (!preset) return;
       Object.assign(state, preset.inputs);
+      Object.assign(breakdown, scaleBreakdownToTotal(preset.inputs.costPerReturn));
       activePresetId = preset.id;
       syncPresetButtons();
       syncInputsFromState();
@@ -804,6 +955,7 @@ const schema = buildGraph([
 
   resetBtn?.addEventListener('click', () => {
     Object.assign(state, defaultPreset.inputs);
+    Object.assign(breakdown, DEFAULT_COST_BREAKDOWN);
     activePresetId = defaultPreset.id;
     syncPresetButtons();
     syncInputsFromState();

@@ -14,8 +14,8 @@ const hasPosts = posts.length > 0;
 ---
 
 <StudioHubLayout
-  title={`Blog — ${siteConfig.name}`}
-  description={`Notes on building, shipping, and product trade-offs by ${siteConfig.author} (${siteConfig.name}).`}
+  title={`Shopify Guides & Benchmarks — ${siteConfig.name}`}
+  description={`Hands-on Shopify apparel guides, Dawn theme speed benchmarks, and transparent app comparisons by ${siteConfig.name}.`}
   canonical="/blog"
   noindex={!hasPosts}
 >
@@ -23,13 +23,14 @@ const hasPosts = posts.length > 0;
 
   <header class="max-w-2xl">
     <p class="font-mono text-xs uppercase tracking-wider text-[var(--accent)]">
-      Writing
+      Merchant Guides &amp; Benchmarks
     </p>
     <h1 class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl">
       Blog
     </h1>
     <p class="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
-      Practical notes on building, shipping, and maintaining focused software.
+      Data-backed Shopify storefront benchmarks, sizing return guides, and transparent
+      app comparisons for apparel merchants.
     </p>
   </header>
 
@@ -74,25 +75,26 @@ const hasPosts = posts.length > 0;
         </div>
         <div class="p-6 sm:p-8">
           <h2 class="text-xl font-semibold tracking-tight text-[var(--text)]">
-            Writing is on the way
+            Benchmarks &amp; merchant guides coming soon
           </h2>
           <p class="mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--text-muted)]">
-            I&rsquo;m keeping this space quiet until there are genuinely useful build
-            notes, deep dives, and honest comparisons worth publishing.
+            We publish only when there is first-hand storefront testing data, reproducible
+            benchmarks, or practical sizing playbooks worth your time. Meanwhile, try our
+            free Shopify tools.
           </p>
           <div class="mt-6 flex flex-wrap items-center gap-3">
             <a
-              href="/apps"
+              href="/tools"
               class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
             >
-              <span>Explore Apps</span>
+              <span>Explore Free Tools</span>
               <span aria-hidden="true">&rarr;</span>
             </a>
             <a
-              href="/about"
+              href="/apps/fitgrid"
               class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
             >
-              About {siteConfig.author}
+              View FitGrid
             </a>
           </div>
         </div>
