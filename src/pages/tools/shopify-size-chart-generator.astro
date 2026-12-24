@@ -1,4 +1,5 @@
 ---
+import { getEntry } from 'astro:content';
 import ToolWorkspaceLayout from '@/layouts/ToolWorkspaceLayout.astro';
 import ToolCta from '@/components/ToolCta.astro';
 import { siteConfig } from '@/config/site';
@@ -6,6 +7,7 @@ import {
   buildBreadcrumbNode,
   buildFaqPageNode,
   buildGraph,
+  buildHowToNode,
   buildWebApplicationNode,
 } from '@/lib/schema';
 import {
@@ -15,6 +17,8 @@ import {
 } from '@/lib/sizeChartGenerator';
 
 const pageUrl = '/tools/shopify-size-chart-generator';
+const fitgridApp = await getEntry('apps', 'fitgrid');
+const fitgridShopifyUrl = fitgridApp?.data.shopifyUrl ?? '';
 
 const initialPreset = SIZE_CHART_PRESETS[0];
 const initialState: SizeChartState = {
@@ -52,12 +56,34 @@ const faqs = [
   },
 ];
 
+const howToSteps = [
+  {
+    name: 'Open your product in Shopify Admin',
+    text: 'In Shopify Admin, go to Products and open the item where you want to add a size chart.',
+  },
+  {
+    name: 'Switch the description editor to HTML view',
+    text: 'In the Description toolbar, click the Show HTML (</>) icon in the top-right corner.',
+  },
+  {
+    name: 'Paste the generated HTML and click Save',
+    text: 'Copy the generated responsive HTML table above, paste it into the HTML editor where you want it to appear, and click Save.',
+  },
+];
+
 const schema = buildGraph([
   buildWebApplicationNode({
     name: 'Shopify HTML Size Chart Generator',
     description:
       'Free online Shopify HTML size chart generator with apparel presets, CSV/Excel paste import, automatic cm/in conversion, and clean copy-paste table markup.',
     url: pageUrl,
+  }),
+  buildHowToNode({
+    name: 'How to add an HTML size chart in Shopify',
+    description:
+      'Three-step guide to pasting a responsive, zero-JavaScript HTML size chart table into a Shopify product description.',
+    url: `${pageUrl}#how-to-add`,
+    steps: howToSteps,
   }),
   buildBreadcrumbNode([
     { name: 'Home', url: '/' },
@@ -360,6 +386,11 @@ const schema = buildGraph([
       description="FitGrid renders native zero-flicker OS 2.0 size charts with automatic shopper cm/in toggles, AND/OR catalog targeting rules, AI image-to-table import, and an in-browser Size Recommender—with a free plan."
       ctaLabel="Explore FitGrid →"
       href="/apps/fitgrid"
+      installUrl={fitgridShopifyUrl}
+      installLabel="Install FitGrid Free ↗"
+      utmMedium="tool"
+      utmCampaign="size-chart-generator"
+      sourcePage={pageUrl}
     />
   </div>
 
@@ -545,6 +576,7 @@ const schema = buildGraph([
 </style>
 
 <script>
+  import { trackToolUse } from '@/lib/analytics';
   import {
     SIZE_CHART_PRESETS,
     buildOutputTable,
@@ -795,6 +827,7 @@ const schema = buildGraph([
     importPanel?.classList.add('hidden');
     if (importTextarea) importTextarea.value = '';
     if (importFeedback) importFeedback.textContent = '';
+    trackToolUse('shopify-size-chart-generator');
   });
 
   sourceUnitEl?.addEventListener('change', () => {
@@ -852,6 +885,7 @@ const schema = buildGraph([
   };
 
   copyHtmlBtn?.addEventListener('click', async () => {
+    trackToolUse('shopify-size-chart-generator');
     try {
       await navigator.clipboard.writeText(currentHtml);
       setCopyLabel('Copied!', 1800);
@@ -868,6 +902,7 @@ const schema = buildGraph([
   });
 
   downloadCsvBtn?.addEventListener('click', () => {
+    trackToolUse('shopify-size-chart-generator');
     const output = buildOutputTable(state);
     const csv = generateCsv(output.headers, output.rows);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });

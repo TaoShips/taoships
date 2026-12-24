@@ -44,6 +44,7 @@ function isNavActive(href: string): boolean {
 }
 
 const cfToken = siteConfig.analytics.cloudflareToken.trim();
+const ga4Id = siteConfig.analytics.ga4MeasurementId.trim();
 const currentYear = new Date().getUTCFullYear();
 ---
 
@@ -88,6 +89,27 @@ const currentYear = new Date().getUTCFullYear();
           src="https://static.cloudflareinsights.com/beacon.min.js"
           data-cf-beacon={JSON.stringify({ token: cfToken })}
         />
+      )
+    }
+
+    {
+      ga4Id.length > 0 && (
+        <>
+          <script
+            is:inline
+            async
+            src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(ga4Id)}`}
+          />
+          <script is:inline define:vars={{ ga4Id }}>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              window.dataLayer.push(arguments);
+            }
+            window.gtag = gtag;
+            gtag('js', new Date());
+            gtag('config', ga4Id);
+          </script>
+        </>
       )
     }
   </head>
@@ -228,5 +250,19 @@ const currentYear = new Date().getUTCFullYear();
         </div>
       </div>
     </footer>
+
+    <script is:inline>
+      document.addEventListener('click', function (e) {
+        var target = e.target;
+        var el =
+          target && typeof target.closest === 'function'
+            ? target.closest('[data-track-cta-install]')
+            : null;
+        if (!el || typeof window.gtag !== 'function') return;
+        var sourcePage =
+          el.getAttribute('data-track-cta-install') || window.location.pathname;
+        window.gtag('event', 'cta_install_click', { source_page: sourcePage });
+      });
+    </script>
   </body>
 </html>

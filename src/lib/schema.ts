@@ -8,6 +8,11 @@ export interface BreadcrumbItem {
   url: string;
 }
 
+export interface HowToStepItem {
+  name: string;
+  text: string;
+}
+
 export function absoluteUrl(pathOrUrl: string): string {
   if (/^https?:\/\//i.test(pathOrUrl)) {
     return pathOrUrl;
@@ -27,6 +32,19 @@ export function buildPersonNode(): JsonLdNode {
   };
 }
 
+export function buildOrganizationNode(): JsonLdNode {
+  return {
+    '@type': 'Organization',
+    '@id': `${siteConfig.url}/#organization`,
+    name: siteConfig.name,
+    url: siteConfig.url,
+    logo: absoluteUrl(siteConfig.assets.logo),
+    email: `mailto:${siteConfig.supportEmail}`,
+    founder: { '@id': `${siteConfig.url}/#person` },
+    ...(siteConfig.sameAs.length > 0 ? { sameAs: siteConfig.sameAs } : {}),
+  };
+}
+
 export function buildWebsiteNode(): JsonLdNode {
   return {
     '@type': 'WebSite',
@@ -35,7 +53,7 @@ export function buildWebsiteNode(): JsonLdNode {
     name: siteConfig.name,
     description: siteConfig.description,
     inLanguage: siteConfig.locale,
-    publisher: { '@id': `${siteConfig.url}/#person` },
+    publisher: { '@id': `${siteConfig.url}/#organization` },
   };
 }
 
@@ -51,22 +69,28 @@ export function buildBreadcrumbNode(items: BreadcrumbItem[]): JsonLdNode {
   };
 }
 
+function extractUsdPrice(priceLabel: string): string | null {
+  const match = /\$\s*(\d+(?:\.\d{1,2})?)/.exec(priceLabel);
+  return match ? match[1] : null;
+}
+
 export function buildSoftwareApplicationNode(
   app: CollectionEntry<'apps'>,
   url: string,
 ): JsonLdNode {
   const { data } = app;
+  const fullUrl = absoluteUrl(url);
   const node: JsonLdNode = {
     '@type': 'SoftwareApplication',
-    '@id': `${absoluteUrl(url)}#software`,
+    '@id': `${fullUrl}#software`,
     name: data.name,
     description: data.description,
-    url: absoluteUrl(url),
+    url: fullUrl,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web, Shopify',
     inLanguage: siteConfig.locale,
     author: { '@id': `${siteConfig.url}/#person` },
-    publisher: { '@id': `${siteConfig.url}/#person` },
+    publisher: { '@id': `${siteConfig.url}/#organization` },
   };
 
   if (data.version) {
@@ -75,6 +99,32 @@ export function buildSoftwareApplicationNode(
   if (data.shopifyUrl) {
     node.installUrl = data.shopifyUrl;
   }
+  if (data.ogImage) {
+    node.screenshot = absoluteUrl(data.ogImage);
+  }
+  if (data.highlights.length > 0) {
+    node.featureList = data.highlights;
+  }
+
+  const offers = data.plans
+    .map((plan) => {
+      const price = extractUsdPrice(plan.price);
+      if (price === null) return null;
+      return {
+        '@type': 'Offer',
+        name: plan.name,
+        price,
+        priceCurrency: 'USD',
+        description: plan.summary,
+        url: fullUrl,
+      };
+    })
+    .filter((offer): offer is NonNullable<typeof offer> => offer !== null);
+
+  if (offers.length > 0) {
+    node.offers = offers;
+  }
+
   return node;
 }
 
@@ -90,6 +140,27 @@ export function buildFaqPageNode(
         '@type': 'Answer',
         text: faq.answer,
       },
+    })),
+  };
+}
+
+export function buildHowToNode(params: {
+  name: string;
+  description: string;
+  url: string;
+  steps: HowToStepItem[];
+}): JsonLdNode {
+  return {
+    '@type': 'HowTo',
+    name: params.name,
+    description: params.description,
+    url: absoluteUrl(params.url),
+    inLanguage: siteConfig.locale,
+    step: params.steps.map((step, index) => ({
+      '@type': 'HowToStep',
+      position: index + 1,
+      name: step.name,
+      text: step.text,
     })),
   };
 }
@@ -112,7 +183,7 @@ export function buildBlogPostingNode(params: {
     dateModified: params.dateModified.toISOString(),
     image: absoluteUrl(params.ogImage ?? siteConfig.assets.ogImage),
     author: { '@id': `${siteConfig.url}/#person` },
-    publisher: { '@id': `${siteConfig.url}/#person` },
+    publisher: { '@id': `${siteConfig.url}/#organization` },
     inLanguage: siteConfig.locale,
   };
 }
@@ -137,7 +208,7 @@ export function buildWebApplicationNode(params: {
       priceCurrency: 'USD',
     },
     author: { '@id': `${siteConfig.url}/#person` },
-    publisher: { '@id': `${siteConfig.url}/#person` },
+    publisher: { '@id': `${siteConfig.url}/#organization` },
   };
 }
 

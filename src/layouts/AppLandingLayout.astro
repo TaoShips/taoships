@@ -4,6 +4,7 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import StatusBadge from '@/components/StatusBadge.astro';
 import MediaFrame from '@/components/MediaFrame.astro';
 import { formatDateDisplay, formatDateIso } from '@/lib/dates';
+import { buildShopifyUtmUrl } from '@/lib/analytics';
 import { siteConfig } from '@/config/site';
 import type { CollectionEntry } from 'astro:content';
 
@@ -28,7 +29,11 @@ const accentStyle = hasCustomAccent
       .join('; ')
   : undefined;
 
-const hasShopifyUrl = data.shopifyUrl.trim().length > 0;
+const installHref = buildShopifyUtmUrl(data.shopifyUrl, {
+  medium: 'landing',
+  campaign: slug,
+});
+const hasShopifyUrl = installHref.length > 0;
 const hasHighlights = data.highlights.length > 0;
 const hasBody = Boolean(Astro.slots.has('default'));
 ---
@@ -89,9 +94,10 @@ const hasBody = Boolean(Astro.slots.has('default'));
               {
                 hasShopifyUrl ? (
                   <a
-                    href={data.shopifyUrl}
+                    href={installHref}
                     target="_blank"
                     rel="noopener noreferrer"
+                    data-track-cta-install={`/apps/${slug}`}
                     class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
                   >
                     <span>Install on Shopify</span>

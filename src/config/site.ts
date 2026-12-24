@@ -37,6 +37,7 @@ export interface SiteConfig {
   };
   analytics: {
     cloudflareToken: string;
+    ga4MeasurementId: string;
   };
 }
 
@@ -81,6 +82,7 @@ export const siteConfig: SiteConfig = {
   },
   analytics: {
     cloudflareToken: import.meta.env.PUBLIC_CF_ANALYTICS_TOKEN ?? '',
+    ga4MeasurementId: import.meta.env.PUBLIC_GA4_ID ?? '',
   },
 };
 

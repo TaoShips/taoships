@@ -1,4 +1,5 @@
 ---
+import { getEntry } from 'astro:content';
 import ToolWorkspaceLayout from '@/layouts/ToolWorkspaceLayout.astro';
 import ToolCta from '@/components/ToolCta.astro';
 import { siteConfig } from '@/config/site';
@@ -16,6 +17,8 @@ import {
 } from '@/lib/returnCostCalculator';
 
 const pageUrl = '/tools/apparel-return-cost-calculator';
+const fitgridApp = await getEntry('apps', 'fitgrid');
+const fitgridShopifyUrl = fitgridApp?.data.shopifyUrl ?? '';
 
 const initialPreset = STORE_PRESETS[1]; // Growing Store
 const initialInputs = initialPreset.inputs;
@@ -454,6 +457,11 @@ const schema = buildGraph([
       description="FitGrid delivers native zero-flicker HTML size charts, interactive shopper cm/in toggles, and an in-browser Size Recommender—with flat-rate pricing that never charges more as your orders grow."
       ctaLabel="Explore FitGrid →"
       href="/apps/fitgrid"
+      installUrl={fitgridShopifyUrl}
+      installLabel="Install FitGrid Free ↗"
+      utmMedium="tool"
+      utmCampaign="return-cost-calculator"
+      sourcePage={pageUrl}
     />
   </div>
 
@@ -609,6 +617,7 @@ const schema = buildGraph([
 </ToolWorkspaceLayout>
 
 <script>
+  import { trackToolUse } from '@/lib/analytics';
   import {
     STORE_PRESETS,
     calculateReturnCosts,
@@ -623,6 +632,13 @@ const schema = buildGraph([
   let activePresetId = defaultPreset.id;
   let copyTimer: number | undefined;
   let latestSummary = '';
+  let hasTrackedCalculation = false;
+
+  function markCalculatorUsed() {
+    if (hasTrackedCalculation) return;
+    hasTrackedCalculation = true;
+    trackToolUse('apparel-return-cost-calculator');
+  }
 
   const presetContainer = document.getElementById('preset-buttons');
   const resetBtn = document.getElementById('reset-btn');
@@ -737,6 +753,7 @@ const schema = buildGraph([
         pairedSlider.value = String(Math.min(max, state[key]));
       }
       clearActivePreset();
+      markCalculatorUsed();
       render();
     });
   }
@@ -751,6 +768,7 @@ const schema = buildGraph([
       state[key] = Number.isFinite(val) ? val : 0;
       if (pairedInput) pairedInput.value = String(state[key]);
       clearActivePreset();
+      markCalculatorUsed();
       render();
     });
   }
@@ -767,6 +785,7 @@ const schema = buildGraph([
 
   appCostEl?.addEventListener('change', () => {
     state.appMonthlyCost = Number(appCostEl.value) || 0;
+    markCalculatorUsed();
     render();
   });
 
@@ -778,6 +797,7 @@ const schema = buildGraph([
       activePresetId = preset.id;
       syncPresetButtons();
       syncInputsFromState();
+      markCalculatorUsed();
       render();
     });
   });
@@ -803,6 +823,7 @@ const schema = buildGraph([
   };
 
   copySummaryBtn?.addEventListener('click', async () => {
+    trackToolUse('apparel-return-cost-calculator');
     try {
       await navigator.clipboard.writeText(latestSummary);
       setCopyLabel('Copied!', 1800);

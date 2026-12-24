@@ -1,0 +1,7 @@
+# Prevent Cloudflare Pages default *.pages.dev subdomains from being indexed
+# while leaving the canonical custom domain (https://taoships.com) unaffected.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex
+
+https://:preview.:project.pages.dev/*
+  X-Robots-Tag: noindex

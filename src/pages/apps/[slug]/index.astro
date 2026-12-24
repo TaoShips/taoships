@@ -3,7 +3,10 @@ import { getCollection, render, type CollectionEntry } from 'astro:content';
 import AppLandingLayout from '@/layouts/AppLandingLayout.astro';
 import {
   buildBreadcrumbNode,
+  buildFaqPageNode,
   buildGraph,
+  buildOrganizationNode,
+  buildPersonNode,
   buildSoftwareApplicationNode,
 } from '@/lib/schema';
 
@@ -24,13 +27,18 @@ const { Content } = await render(app);
 const hasBody = Boolean(app.body && app.body.trim().length > 0);
 const pageUrl = `/apps/${app.id}`;
 
+const visibleFaqs = app.data.support.faqs.slice(0, 4);
+
 const schema = buildGraph([
+  buildOrganizationNode(),
+  buildPersonNode(),
   buildSoftwareApplicationNode(app, pageUrl),
   buildBreadcrumbNode([
     { name: 'Home', url: '/' },
     { name: 'Apps', url: '/apps' },
     { name: app.data.shortName, url: pageUrl },
   ]),
+  ...(visibleFaqs.length > 0 ? [buildFaqPageNode(visibleFaqs)] : []),
 ]);
 ---
 

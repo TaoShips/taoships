@@ -5,6 +5,7 @@ import { siteConfig, socialLinkItems } from '@/config/site';
 import {
   buildBreadcrumbNode,
   buildGraph,
+  buildOrganizationNode,
   buildPersonNode,
   buildWebsiteNode,
 } from '@/lib/schema';
@@ -17,6 +18,7 @@ const headings = [
 
 const schema = buildGraph([
   buildWebsiteNode(),
+  buildOrganizationNode(),
   buildPersonNode(),
   buildBreadcrumbNode([
     { name: 'Home', url: '/' },
@@ -69,7 +71,8 @@ const schema = buildGraph([
   <p class="answer-first">
     You talk directly with me. Questions and support requests sent to{' '}
     <a href={`mailto:${siteConfig.supportEmail}`}>{siteConfig.supportEmail}</a> are
-    answered within 24 business hours.
+    answered within 24 business hours (typically within 12 hours for active Shopify app
+    support).
   </p>
   <p>
     Every app listed here includes dedicated support and privacy policy pages under its

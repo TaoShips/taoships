@@ -1,10 +1,17 @@
 ---
+import { buildShopifyUtmUrl, type UtmMedium } from '@/lib/analytics';
+
 export interface Props {
   title: string;
   description: string;
   ctaLabel: string;
   href: string;
   eyebrow?: string;
+  installUrl?: string;
+  installLabel?: string;
+  utmMedium?: UtmMedium;
+  utmCampaign?: string;
+  sourcePage?: string;
 }
 
 const {
@@ -13,7 +20,21 @@ const {
   ctaLabel,
   href,
   eyebrow = 'Related App',
+  installUrl = '',
+  installLabel = 'Install on Shopify ↗',
+  utmMedium = 'tool',
+  utmCampaign = '',
+  sourcePage = '',
 } = Astro.props;
+
+const trackedInstallHref =
+  installUrl.trim().length > 0 && utmCampaign.trim().length > 0
+    ? buildShopifyUtmUrl(installUrl, {
+        medium: utmMedium,
+        campaign: utmCampaign,
+      })
+    : installUrl.trim();
+const hasDirectInstall = trackedInstallHref.length > 0;
 ---
 
 <aside class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-6 sm:p-7">
@@ -23,11 +44,35 @@ const {
       <h3 class="mt-1.5 text-lg font-semibold tracking-tight text-[var(--text)]">{title}</h3>
       <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">{description}</p>
     </div>
-    <a
-      href={href}
-      class="inline-flex shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-    >
-      {ctaLabel}
-    </a>
+    <div class="flex shrink-0 flex-wrap items-center gap-2.5">
+      {
+        hasDirectInstall ? (
+          <>
+            <a
+              href={trackedInstallHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-track-cta-install={sourcePage || undefined}
+              class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+            >
+              {installLabel}
+            </a>
+            <a
+              href={href}
+              class="inline-flex items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--bg)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+            >
+              {ctaLabel}
+            </a>
+          </>
+        ) : (
+          <a
+            href={href}
+            class="inline-flex items-center justify-center rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+          >
+            {ctaLabel}
+          </a>
+        )
+      }
+    </div>
   </div>
 </aside>

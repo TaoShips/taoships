@@ -6,7 +6,12 @@ import NewsletterForm from '@/components/NewsletterForm.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { siteConfig, socialLinkItems } from '@/config/site';
 import { tools } from '@/data/tools';
-import { buildGraph, buildPersonNode, buildWebsiteNode } from '@/lib/schema';
+import {
+  buildGraph,
+  buildOrganizationNode,
+  buildPersonNode,
+  buildWebsiteNode,
+} from '@/lib/schema';
 
 const apps = (await getCollection('apps')).sort(
   (a, b) => b.data.dateModified.getTime() - a.data.dateModified.getTime(),
@@ -50,7 +55,11 @@ const sections = [
   },
 ];
 
-const schema = buildGraph([buildWebsiteNode(), buildPersonNode()]);
+const schema = buildGraph([
+  buildWebsiteNode(),
+  buildOrganizationNode(),
+  buildPersonNode(),
+]);
 ---
 
 <StudioHubLayout
