@@ -20,6 +20,9 @@ Thumbs.db
 taoships_com.md
 SEO与SGO优化全流程.md
 
+# Local standalone private-ops repo template (push to separate Private repo)
+ops-weekly-report/
+
 # Environment & Secrets (mandatory security baseline)
 .env
 .env.*
