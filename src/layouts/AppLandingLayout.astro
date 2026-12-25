@@ -54,106 +54,98 @@ const hasBody = Boolean(Astro.slots.has('default'));
 
     <!-- Hero + At a Glance Highlights -->
     <section>
-      <div class="flex flex-wrap items-center gap-3">
-        <StatusBadge status={data.status} />
-        {
-          data.version && (
-            <span class="font-mono text-xs text-[var(--text-muted)]">
-              v{data.version}
-            </span>
-          )
-        }
-        <span class="font-mono text-xs text-[var(--text-muted)]">
-          Updated{' '}
-          <time datetime={formatDateIso(data.dateModified)}>
-            {formatDateDisplay(data.dateModified)}
-          </time>
-        </span>
-      </div>
-
-      <h1 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
-        {data.name}
-      </h1>
-
       <div
         class:list={[
           hasHighlights
-            ? 'mt-6 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10'
-            : 'mt-4 max-w-3xl',
+            ? 'grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-stretch lg:gap-10'
+            : 'max-w-3xl',
         ]}
       >
         <div
           class={hasHighlights ? 'flex flex-col justify-between lg:col-span-7' : ''}
         >
           <div>
-            <p class="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
-              {data.tagline}
-            </p>
-
-            <div class="mt-6 flex flex-wrap items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+              <StatusBadge status={data.status} />
               {
-                hasShopifyUrl ? (
-                  <a
-                    href={installHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-track-cta-install={`/apps/${slug}`}
-                    class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-                  >
-                    <span>Install on Shopify</span>
-                    <span aria-hidden="true">&nearr;</span>
-                  </a>
-                ) : (
-                  <span
-                    aria-disabled="true"
-                    class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--text-muted)]"
-                  >
-                    <svg
-                      class="h-4 w-4"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="1.8"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 7v5l3 2" />
-                    </svg>
-                    <span>Coming Soon on Shopify App Store</span>
+                data.version && (
+                  <span class="font-mono text-xs text-[var(--text-muted)]">
+                    v{data.version}
                   </span>
                 )
               }
-              <a
-                href={supportHref}
-                class="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
-              >
-                <svg
-                  class="h-4 w-4 text-[var(--text-muted)]"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.8"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <rect width="20" height="16" x="2" y="4" rx="2" />
-                  <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-                </svg>
-                <span>Contact Support</span>
-              </a>
+              <span class="font-mono text-xs text-[var(--text-muted)]">
+                Updated{' '}
+                <time datetime={formatDateIso(data.dateModified)}>
+                  {formatDateDisplay(data.dateModified)}
+                </time>
+              </span>
             </div>
+
+            <h1 class="mt-4 text-3xl font-semibold tracking-[-0.03em] text-[var(--text)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]">
+              {data.name}
+            </h1>
+
+            <p class="mt-4 text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+              {data.tagline}
+            </p>
           </div>
 
-          {
-            data.pricingSummary && (
-              <p class="mt-6 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
-                {data.pricingSummary}
-              </p>
-            )
-          }
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            {
+              hasShopifyUrl ? (
+                <a
+                  href={installHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track-cta-install={`/apps/${slug}`}
+                  class="inline-flex items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  <span>Install on Shopify</span>
+                  <span aria-hidden="true">&nearr;</span>
+                </a>
+              ) : (
+                <span
+                  aria-disabled="true"
+                  class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-2.5 text-sm font-medium text-[var(--text-muted)]"
+                >
+                  <svg
+                    class="h-4 w-4"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <span>Coming Soon on Shopify App Store</span>
+                </span>
+              )
+            }
+            <a
+              href={supportHref}
+              class="inline-flex items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-5 py-2.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+            >
+              <svg
+                class="h-4 w-4 text-[var(--text-muted)]"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <rect width="20" height="16" x="2" y="4" rx="2" />
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+              </svg>
+              <span>Contact Support</span>
+            </a>
+          </div>
         </div>
 
         {
@@ -164,23 +156,25 @@ const hasBody = Boolean(Astro.slots.has('default'));
                   At a glance
                 </p>
               </div>
-              <ul class="flex-1 divide-y divide-[var(--border)]">
+              <ul class="flex flex-1 flex-col divide-y divide-[var(--border)]">
                 {data.highlights.map((item) => (
-                  <li class="flex items-start gap-3 px-5 py-3.5 text-sm text-[var(--text)]">
-                    <svg
-                      class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                      stroke-linejoin="round"
-                      aria-hidden="true"
-                    >
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="m9 12 2 2 4-4" />
-                    </svg>
-                    <span class="leading-snug">{item}</span>
+                  <li class="flex flex-1 items-center px-5 py-3.5 text-sm text-[var(--text)]">
+                    <div class="flex items-start gap-3">
+                      <svg
+                        class="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="9" />
+                        <path d="m9 12 2 2 4-4" />
+                      </svg>
+                      <span class="leading-snug">{item}</span>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -188,12 +182,34 @@ const hasBody = Boolean(Astro.slots.has('default'));
           )
         }
       </div>
+
+      {
+        data.pricingSummary && (
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 sm:px-5">
+            <p class="flex items-center gap-2.5 font-mono text-xs leading-relaxed text-[var(--text-muted)]">
+              <span
+                class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]"
+                aria-hidden="true"
+              />
+              <span>{data.pricingSummary}</span>
+            </p>
+            {data.plans.length > 0 && (
+              <a
+                href="#pricing"
+                class="shrink-0 font-mono text-xs font-medium text-[var(--accent)] hover:underline"
+              >
+                Plans &darr;
+              </a>
+            )}
+          </div>
+        )
+      }
     </section>
 
     <!-- Demo / MediaFrame -->
     {
       data.demo && (
-        <section class="mt-10 sm:mt-12">
+        <section class="mt-8 sm:mt-10">
           <MediaFrame title={data.name} caption={data.demo.caption}>
             {data.demo.type === 'image' && (
               <img
@@ -310,7 +326,7 @@ const hasBody = Boolean(Astro.slots.has('default'));
     <!-- Optional pricing plans -->
     {
       data.plans.length > 0 && (
-        <section class="mt-20">
+        <section id="pricing" class="mt-20 scroll-mt-24">
           <div class="max-w-2xl">
             <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
               Simple flat-rate pricing
