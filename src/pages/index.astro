@@ -37,6 +37,7 @@ const sections = [
     label: 'Apps',
     href: '/apps',
     meta: apps.length === 1 ? '1 live' : `${apps.length} apps`,
+    cta: 'View apps',
     description: 'Focused software products built and maintained directly.',
   },
   {
@@ -44,6 +45,7 @@ const sections = [
     label: 'Tools',
     href: '/tools',
     meta: tools.length > 0 ? `${tools.length} free` : 'Coming soon',
+    cta: 'Try free tools',
     description: 'Free, no-login browser utilities for everyday workflows.',
   },
   {
@@ -51,6 +53,7 @@ const sections = [
     label: 'Blog',
     href: '/blog',
     meta: blogCount > 0 ? `${blogCount} posts` : 'Coming soon',
+    cta: 'Read guides',
     description: 'Practical notes on building, shipping, and product trade-offs.',
   },
 ];
@@ -169,7 +172,9 @@ const schema = buildGraph([
               </p>
             </div>
             <div class="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-3.5 font-mono text-xs text-[var(--text-muted)]">
-              <span>{section.href}</span>
+              <span class="transition-colors group-hover:text-[var(--accent)]">
+                {section.cta}
+              </span>
               <span
                 aria-hidden="true"
                 class="transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]"
