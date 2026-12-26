@@ -131,27 +131,77 @@
   border-collapse: separate;
   border-spacing: 0;
   width: 100%;
+  font-size: 0.875rem;
+  line-height: 1.55;
 }
 
 .editorial-prose th {
   background-color: var(--surface-subtle);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0.9rem;
   border-bottom: 1px solid var(--border);
 }
 
 .editorial-prose td {
-  padding: 0.75rem 1rem;
+  padding: 0.75rem 0.9rem;
   border-bottom: 1px solid var(--border);
   vertical-align: top;
 }
 
 .editorial-prose tr:last-child td {
   border-bottom: 0;
+}
+
+.editorial-prose details.tech-details {
+  margin: 1.5rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  overflow: hidden;
+}
+
+.editorial-prose details.tech-details > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 0.875rem 1.125rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text);
+  background-color: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.editorial-prose details.tech-details > summary::after {
+  content: "+";
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--text-muted);
+}
+
+.editorial-prose details.tech-details[open] > summary::after {
+  content: "−";
+}
+
+.editorial-prose details.tech-details > .tech-details-body {
+  padding: 1rem 1.125rem;
+  font-size: 0.875rem;
+  border-top: 1px solid var(--border);
+}
+
+.editorial-prose details.tech-details > .tech-details-body > :first-child {
+  margin-top: 0;
+}
+
+.editorial-prose details.tech-details > .tech-details-body > :last-child {
+  margin-bottom: 0;
 }
 
 .editorial-prose pre {

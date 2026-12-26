@@ -1,0 +1,42 @@
+---
+export interface Props {
+  src: string;
+  alt: string;
+  label?: string;
+  badge?: string;
+  caption: string;
+}
+
+const { src, alt, label, badge, caption } = Astro.props;
+---
+
+<figure class="not-prose my-7 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
+  {
+    (label || badge) && (
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border)] bg-[var(--surface-subtle)] px-4 py-2.5">
+        {label && (
+          <span class="font-mono text-[11px] font-medium text-[var(--text-muted)]">
+            {label}
+          </span>
+        )}
+        {badge && (
+          <span class="rounded-full border border-[var(--border)] bg-[var(--surface)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--text)]">
+            {badge}
+          </span>
+        )}
+      </div>
+    )
+  }
+  <div class="bg-[var(--bg)]">
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      class="block h-auto w-full"
+    />
+  </div>
+  <figcaption class="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs leading-relaxed text-[var(--text-muted)]">
+    {caption}
+  </figcaption>
+</figure>

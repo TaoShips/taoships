@@ -1,0 +1,61 @@
+---
+export interface Props {
+  competitorTitle: string;
+  competitorPoints: string[];
+  fitgridTitle?: string;
+  fitgridPoints: string[];
+}
+
+const {
+  competitorTitle,
+  competitorPoints,
+  fitgridTitle = 'Choose FitGrid if...',
+  fitgridPoints,
+} = Astro.props;
+---
+
+<div class="not-prose my-7 grid gap-4 sm:grid-cols-2">
+  <div class="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5">
+    <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+      Keep or pick competitor
+    </p>
+    <h3 class="mt-1.5 text-base font-semibold tracking-tight text-[var(--text)]">
+      {competitorTitle}
+    </h3>
+    <ul class="mt-3.5 space-y-2.5 text-sm leading-relaxed text-[var(--text-muted)]">
+      {
+        competitorPoints.map((point) => (
+          <li class="flex items-start gap-2.5">
+            <span
+              class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--text-muted)] opacity-70"
+              aria-hidden="true"
+            />
+            <span>{point}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="rounded-xl border border-emerald-500/35 bg-emerald-500/[0.04] p-5 dark:border-emerald-400/30 dark:bg-emerald-400/[0.05]">
+    <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+      Lightweight OS 2.0 option
+    </p>
+    <h3 class="mt-1.5 text-base font-semibold tracking-tight text-[var(--text)]">
+      {fitgridTitle}
+    </h3>
+    <ul class="mt-3.5 space-y-2.5 text-sm leading-relaxed text-[var(--text)]">
+      {
+        fitgridPoints.map((point) => (
+          <li class="flex items-start gap-2.5">
+            <span
+              class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-600 dark:bg-emerald-400"
+              aria-hidden="true"
+            />
+            <span>{point}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

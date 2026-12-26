@@ -1,105 +1,179 @@
 ---
 title: "MP Size Chart Alternative for Lightweight Shopify Stores (2026)"
-description: "First-hand Chrome DevTools comparison of MP Size Chart (formerly Avada) vs. FitGrid on Shopify: 172 kB across 12 JS bundles vs. 11.3 kB, inline JSON vs. semantic HTML tables, and flat pricing without monthly recommendation caps."
+description: "Comparing MP Size Chart (formerly Avada) vs. FitGrid for Shopify apparel stores: no monthly recommendation quotas, 15x lighter storefront code (11.3 kB vs. 172 kB across 12 JS bundles), native HTML tables, and easy OS 2.0 switching."
 category: "comparison"
 datePublished: 2026-12-27
 dateModified: 2026-12-27
 tags: ["Shopify", "MP Size Chart", "Avada", "Size Chart", "Performance", "Comparison"]
 draft: false
 ogImage: "/images/blog/mp-devtools-network.jpg"
-disclosure: "Full disclosure: we are the independent developer team behind FitGrid (taoships.com). Every MP Size Chart figure below comes from MP's public Shopify App Store listing (verified December 26, 2026) and an incognito Chrome DevTools capture of MP's official demo store (verified December 27, 2026) so you can verify everything yourself."
+disclosure: "Full disclosure: we are the independent developer team behind FitGrid (taoships.com). Every MP Size Chart figure below comes from MP's public Shopify App Store listing (verified December 26, 2026) and a Chrome DevTools Network capture with Disable cache enabled on MP's official demo store (verified December 27, 2026) so you can verify everything yourself."
 methodology:
   verifiedDate: 2026-12-27
   theme: "Shopify Dawn (clean OS 2.0 dev store for FitGrid) and MP Size Chart's official public demo store"
-  sources: "Shopify App Store public pricing and ratings (2026-12-26), Chrome DevTools Network tab with Disable cache enabled (app-owned JS/CSS only, excluding merchant images and theme scripts), and Ctrl+U raw HTML inspection (2026-12-27)."
+  sources: "Shopify App Store public pricing and ratings (2026-12-26), Chrome DevTools Network tab with Disable cache enabled (app-owned JS/CSS only, excluding merchant images and theme scripts), and Ctrl+U page source inspection (2026-12-27)."
 faqs:
+  - question: "Does FitGrid cap monthly size recommendations like MP Size Chart?"
+    answer: "No. MP's public Shopify App Store tiers list monthly AI recommendation limits of 800 on Growth ($6.95/mo), 2,000 on Pro ($12.95/mo), and 5,000 on Advanced ($24.95/mo). FitGrid runs its Size Recommender locally in the shopper's browser with no monthly recommendation cap on Growth ($7.99/mo) or Pro ($14.99/mo)."
   - question: "How much JavaScript does MP Size Chart load compared to FitGrid?"
     answer: "On MP's official lace-dress demo page (filtered strictly to mp-size-chart assets), MP loaded 12 JavaScript bundles totaling 172 kB transferred and 603 kB unpacked resources. On a clean Dawn dev store, FitGrid loaded 3 files totaling 11.3 kB transferred and 31.2 kB unpacked resources."
   - question: "Why didn't you compare full-page Lighthouse or PageSpeed scores between the two demos?"
     answer: "MP's official demo store and FitGrid's Dawn dev store run different themes, product photos, and background Shopify scripts. Measuring app-owned network requests isolates the exact bundle weight each app adds without mixing in unrelated store assets."
-  - question: "Does FitGrid cap monthly size recommendations like MP Size Chart?"
-    answer: "No. MP's public Shopify App Store tiers list monthly AI recommendation limits of 800 on Growth ($6.95/mo), 2,000 on Pro ($12.95/mo), and 5,000 on Advanced ($24.95/mo). FitGrid runs its Size Recommender locally in the shopper's browser with no monthly recommendation cap on Growth ($7.99/mo) or Pro ($14.99/mo)."
   - question: "Does MP Size Chart render a semantic HTML table in raw page source?"
     answer: "On MP's official lace-dress demo page, raw page source (Ctrl+U) did not contain a semantic HTML table for the size chart. Instead, the page embedded chart rows inside a script payload as inline tableData JSON. FitGrid renders a semantic HTML table directly from Shopify Metaobjects."
   - question: "What is included in FitGrid's Growth vs. Pro plans if I switch from MP?"
-    answer: "FitGrid Free ($0) includes 2 active charts with no watermark. Growth ($7.99/mo or $79/yr) includes 15 charts, combined AND/OR targeting rules, and the Basic Size Recommender (exact body measurements). Pro ($14.99/mo or $149/yr) includes unlimited charts, the Full Size Recommender (height, weight, and exact measurements), coverage audits, and 30-day analytics. Both paid tiers include a 7-day free trial."
+    answer: "FitGrid Free ($0) includes 2 active charts with zero watermark. Growth ($7.99/mo or $79/yr) includes 15 charts, combined AND/OR targeting rules, and the Basic Size Recommender (exact body measurements). Pro ($14.99/mo or $149/yr) includes unlimited charts, the Full Size Recommender (height, weight, and exact measurements), coverage audits, and 30-day analytics. Both paid tiers include a 7-day free trial."
 howToSteps:
-  - name: "Prepare your existing size tables"
-    text: "Copy your current measurement tables from MP or your supplier spreadsheets (HTML table markup, CSV/Excel file up to 4 MB, public Google Sheets link, or a clean screenshot)."
+  - name: "Gather your existing size tables"
+    text: "Copy your current measurement tables from MP or gather your original supplier spreadsheets (CSV/Excel up to 4 MB), a public Google Sheets link, or clean screenshots."
   - name: "Import one table at a time in FitGrid"
-    text: "Open Size Charts > Import Table in FitGrid (available on the Free plan) and choose Webpage Table Code (paste-only), Excel / CSV / Paste, Google Sheets Link, or AI Image Import."
-  - name: "Confirm the Base Unit and cleaned columns"
+    text: "Open Size Charts > Import Table in FitGrid (available on the Free plan) and use Webpage Table Code (paste-only), Excel / CSV / Paste, Google Sheets Link, or AI Image Import."
+  - name: "Confirm Base Unit and cleaned columns"
     text: "Check the parsed preview and verify Base Unit in Basic Settings. Code, CSV, and Google Sheets imports default to cm, so switch to Inches (in) manually for inch-based charts (only AI Image Import detects cm or in automatically)."
-  - name: "Rebuild targeting rules and recommender settings"
+  - name: "Set up titles, diagrams, rules, and recommender"
     text: "Add your chart title, any measurement diagrams or footnotes, product matching rules (including multi-condition AND/OR rules on Growth/Pro), and Size Recommender settings."
   - name: "Swap the Theme Editor block cleanly"
     text: "Disable MP's app embed in Shopify Theme Editor, add FitGrid's OS 2.0 Product Page App Block (or optional Floating Button App Embed), and click Save."
 showAppCta: true
 ctaTitle: "Compare FitGrid's 11.3 kB OS 2.0 footprint for your store"
-ctaDescription: "Review FitGrid's native Metaobject HTML tables, uncapped in-browser size recommender, AND/OR targeting rules, and flat-rate pricing."
+ctaDescription: "Review FitGrid's native HTML tables, uncapped in-browser size recommender, AND/OR targeting rules, and flat-rate plans before making a switch."
 ---
 
-## What is the main difference between MP Size Chart and FitGrid?
+import ComparisonScorecard from '@/components/blog/ComparisonScorecard.astro';
+import VerdictSplit from '@/components/blog/VerdictSplit.astro';
+import ProofFigure from '@/components/blog/ProofFigure.astro';
+
+## Should you switch from MP Size Chart to FitGrid?
 
 <p class="answer-first">
-  MP Size Chart (formerly Avada) is a top-rated Built for Shopify app with affordable starting plans, though it loads 12 JavaScript bundles totaling 172 kB (603 kB unpacked) and caps monthly AI recommendations at 800, 2,000, or 5,000 per tier. FitGrid loads 11.3 kB across 3 files (31.2 kB unpacked), outputs semantic HTML tables, and runs uncapped size recommendations inside the shopper's browser.
+  MP Size Chart (formerly Avada) is a 5.0-rated Built for Shopify app with affordable starting plans, though it caps monthly AI recommendations at 800, 2,000, or 5,000 per tier and loads 12 JavaScript bundles totaling 172 kB (603 kB unpacked). FitGrid cuts storefront app code down to 11.3 kB across 3 files, renders semantic HTML tables, and runs uncapped size recommendations inside the shopper's browser.
 </p>
 
-MP Size Chart & Size Guide has a 5.0 rating across 869 Shopify App Store reviews, making it one of the most well-liked sizing apps in the ecosystem. Merchants usually look for an MP Size Chart alternative for two practical reasons: trimming multi-bundle JavaScript overhead on mobile product pages, or outgrowing monthly AI recommendation quotas and free-plan product-only assignment rules as traffic picks up.
+With 869 five-star-averaging reviews on the Shopify App Store, MP Size Chart is already a dependable choice for many clothing brands. Merchants usually look for an MP Size Chart alternative for two practical reasons: keeping mobile product pages lean when their theme already carries reviews and ad scripts, or avoiding monthly AI recommendation caps as seasonal traffic grows.
 
-## 2026 side-by-side comparison (verified December 2026)
+<ComparisonScorecard
+  eyebrow="Verified Dec 27, 2026 · App-owned files only"
+  competitorName="MP"
+  bars={[
+    {
+      label: 'FitGrid (3 files, zero external API calls)',
+      valueText: '11.3 kB transferred',
+      subtext: '31.2 kB unpacked',
+      percent: 7,
+      highlight: true,
+    },
+    {
+      label: 'MP Size Chart (12 JS bundles)',
+      valueText: '172 kB transferred',
+      subtext: '603 kB unpacked',
+      percent: 100,
+    },
+  ]}
+  barCaption="Measured in Chrome DevTools (Network tab, Disable cache enabled) counting app-owned code only and excluding merchant images and theme scripts."
+  metrics={[
+    {
+      label: 'Recommender limits',
+      fitgrid: 'Uncapped in-browser',
+      competitor: '800 / 2,000 / 5,000 AI recs/mo',
+    },
+    {
+      label: 'Storefront files',
+      fitgrid: '3 static files',
+      competitor: '12 JS bundles',
+    },
+    {
+      label: 'AI & Google readability',
+      fitgrid: 'Native HTML table',
+      competitor: 'Inline JSON in script tag',
+    },
+  ]}
+/>
+
+## 2026 side-by-side comparison at a glance
 
 <p class="answer-first">
-  In our December 27, 2026 Chrome DevTools audit (counting app-owned code only), MP transferred roughly 15x more script data than FitGrid and unpacked over 19x as much code. MP wins on lower base monthly pricing and review volume, while FitGrid wins on bundle size, semantic HTML output, and uncapped local recommendations.
+  In our December 27, 2026 Chrome DevTools audit (counting app-owned code only), MP transferred roughly 15x more script data than FitGrid and unpacked over 19x as much code. MP leads on lower base monthly pricing and review count, while FitGrid leads on storefront weight, semantic HTML output, and uncapped local recommendations.
 </p>
 
-| Dimension | MP Size Chart &amp; Size Guide (formerly Avada) | FitGrid Size Chart, Size Guide |
+| What merchants compare | MP Size Chart &amp; Size Guide (formerly Avada) | FitGrid Size Chart, Size Guide |
 | :--- | :--- | :--- |
-| **App Store rating &amp; status** | 5.0 (869 reviews), Built for Shopify | New solo-developer app (pending Shopify App Store review) |
+| **Track record** | 5.0 (869 reviews), Built for Shopify | New solo-developer app (in Shopify App Store review) |
 | **Free plan** | 3 charts, product-only assignment, basic AI rec | 2 active charts, 2 tabs/chart, 3 AI image imports/mo, zero watermark |
-| **Paid plans** | Growth $6.95/mo (10 charts, 800 AI recs/mo); Pro $12.95/mo (unlimited charts, 2,000 AI recs/mo); Advanced $24.95/mo (5,000 AI recs/mo) | Growth $7.99/mo ($79/yr, 15 charts, basic exact-measurement rec, AND/OR rules); Pro $14.99/mo ($149/yr, unlimited charts, full height/weight + measurements rec, audit &amp; analytics) |
-| **Paid trial &amp; usage caps** | Monthly AI recommendation caps (800 / 2,000 / 5,000) | 7-day free trial on paid plans; flat-rate forever, zero order or recommendation caps |
-| **App-owned requests (DevTools)** | 12 JS bundles (`mp-size-chart-main.min.js` + 11 chunks; no separate CSS file) | 3 files (`fitgrid.css`, `fitgrid.js`, `fitgrid-rec.js`), 0 external API calls |
-| **App code transferred** | 172 kB transferred | 11.3 kB transferred |
-| **App code unpacked** | 603 kB resources | 31.2 kB resources |
-| **Raw HTML (`Ctrl+U`) output** | Inline `"tableData"` JSON inside script payload (not semantic `<table>`) | Native semantic `<table>` rendered directly from Shopify Metaobjects |
-| **Recommender privacy** | App-managed AI recommendation flow | 100% in-browser calculation (zero shopper PII leaves the device) |
-| **Theme code residue** | OS 2.0 compatible | Zero theme Liquid edits (100% OS 2.0 App Block &amp; App Embed) |
+| **Paid plans** | Growth $6.95/mo (10 charts, 800 AI recs/mo); Pro $12.95/mo (unlimited charts, 2,000 AI recs/mo); Advanced $24.95/mo (5,000 AI recs/mo) | Growth $7.99/mo ($79/yr, 15 charts, exact-measurement rec, AND/OR rules); Pro $14.99/mo ($149/yr, unlimited charts, height/weight + measurements rec, audit &amp; analytics) |
+| **Free trial &amp; usage caps** | Monthly AI recommendation quotas (800 / 2,000 / 5,000) | 7-day free trial on paid plans; flat-rate forever, zero order or rec caps |
+| **Storefront code weight (app only)** | 12 JS bundles; 172 kB transferred / 603 kB unpacked | 3 files; 11.3 kB transferred / 31.2 kB unpacked; 0 external API calls |
+| **Google &amp; AI shopping readability** | Inline `"tableData"` JSON inside script tag (not semantic `<table>`) | Native semantic HTML `<table>` rendered directly in page HTML |
+| **Shopper privacy** | App-managed AI recommendation flow | 100% in-browser calculation (zero shopper PII leaves device) |
+| **Theme code cleanup** | OS 2.0 compatible | Zero theme Liquid edits (100% OS 2.0 App Block &amp; App Embed) |
 
-## How we measured storefront script weight
+## Pricing and monthly recommendation quotas
 
 <p class="answer-first">
-  We captured both apps on December 27, 2026 in an incognito Chrome DevTools Network session with Disable cache enabled, filtering strictly to each app's own script and stylesheet bundles. We excluded merchant images and skipped cross-store PageSpeed totals so theme differences would not skew the results.
+  MP starts slightly cheaper ($6.95/mo Growth and $12.95/mo Pro), though its published tiers cap monthly AI recommendations at 800, 2,000, and 5,000. FitGrid runs size matching inside the shopper's browser with zero monthly recommendation limits on Growth ($7.99/mo) and Pro ($14.99/mo), plus a 7-day free trial.
 </p>
 
-To reproduce the exact captures yourself:
+Sticking strictly to each app's published Shopify App Store tiers (verified December 26, 2026):
 
-1. Open Chrome in an incognito window, press `F12`, open the **Network** tab, check **Disable cache**, and click **All**.
-2. Visit MP's official demo page (`mp-size-chart-size-guide-demo.myshopify.com/products/lace-dress`), reload with `Ctrl+R`, and enter `-domain:mp-size-chart-size-guide-demo.myshopify.com mp-size-chart` in the Filter box.
-3. Visit FitGrid's clean Dawn dev store (`fitgrid-dev-store.myshopify.com/products/ocean-blue-shirt`), reload with `Ctrl+R`, and filter by `-domain:fitgrid-dev-store.myshopify.com fitgrid`.
-4. Press `Ctrl+U` on each page to inspect how the size data is embedded in the initial HTML document.
+- **MP Size Chart tiers:** Free covers 3 charts with product-only assignment and basic AI recommendations. Growth ($6.95/mo) covers 10 charts and **800 AI recommendations/month**. Pro ($12.95/mo) covers unlimited charts and **2,000 AI recommendations/month**. Advanced ($24.95/mo) raises the cap to **5,000 AI recommendations/month**.
+- **FitGrid tiers:** Free ($0 forever) covers 2 active charts with zero watermark and 3 AI screenshot imports/month. Growth ($7.99/mo or $79/yr) covers 15 charts, combined AND/OR targeting rules, Rule Checker, and the Basic Size Recommender (exact body measurements) with **no monthly cap**. Pro ($14.99/mo or $149/yr) covers unlimited charts, the Full Size Recommender (height and weight plus exact measurements), storewide coverage audits, and 30-day anonymous analytics with **no monthly cap**.
+
+If your store has steady traffic or holiday spikes where shoppers frequently test the size finder across multiple styles, crossing 2,000 monthly checks pushes MP stores toward the $24.95/mo Advanced plan. FitGrid calculates matches directly in the shopper's browser (`fitgrid-rec.js`, 4.2 kB), so high traffic never changes your monthly bill and no body measurements leave the visitor's device.
+
+Want to check how much even a 1% or 2% drop in size-related returns adds back to your monthly profit? Run your own store numbers through our free [Apparel Return Cost Calculator](/tools/apparel-return-cost-calculator).
+
+## Storefront speed: how much code each app adds to product pages
+
+<p class="answer-first">
+  On MP's official lace-dress demo page, MP loaded 12 chained JavaScript bundles totaling 172 kB transferred and 603 kB unpacked. On a clean Dawn product page, FitGrid loaded 3 small files totaling 11.3 kB transferred and 31.2 kB unpacked.
+</p>
+
+Most apparel product pages already load heavy hero images, variant swatches, review widgets, and marketing pixels. Adding 12 separate JavaScript bundles totaling 603 kB of unpacked code gives mid-range phones noticeably more work during page load than three static files totaling 31.2 kB.
 
 ### MP Size Chart official demo capture (December 27, 2026)
 
-On MP's `lace-dress` demo page, `mp-size-chart-main.min.js` (`44.8 kB`) kicked off 11 additional chunk bundles (`mp-size-chart-preload-DisplayContent`, `mp-size-chart-736`, `mp-size-chart-16`, and others), with no separate CSS file. The DevTools summary bar reported **`12 requests | 172 kB transferred | 603 kB resources`**.
+On MP's `lace-dress` demo page, `mp-size-chart-main.min.js` (`44.8 kB`) loaded 11 additional chunk bundles (such as `mp-size-chart-preload-DisplayContent` and `mp-size-chart-736`), with no separate CSS file. DevTools reported **`12 requests | 172 kB transferred | 603 kB resources`**.
 
-![Chrome DevTools Network capture for MP Size Chart official demo store showing 12 JS bundles, 172 kB transferred, and 603 kB resources](/images/blog/mp-devtools-network.jpg)
-
-A 603 kB unpacked JavaScript footprint does not break a desktop browser, yet on mid-range mobile phones over cellular connections, parsing and executing 12 chained script bundles competes directly with your theme's product gallery and variant selector during initial page load.
+<ProofFigure
+  src="/images/blog/mp-devtools-network.jpg"
+  alt="Chrome DevTools Network capture for MP Size Chart official demo store showing 12 JS bundles, 172 kB transferred, and 603 kB resources"
+  label="MP official demo · Chrome DevTools Network (Disable cache)"
+  badge="12 JS bundles · 172 kB transferred"
+  caption="Filtered by -domain:mp-size-chart-size-guide-demo.myshopify.com mp-size-chart on mp-size-chart-size-guide-demo.myshopify.com/products/lace-dress (Dec 27, 2026). Total app-owned payload: 12 requests, 172 kB transferred, 603 kB unpacked resources."
+/>
 
 ### FitGrid Dawn dev store capture (December 27, 2026)
 
-With both the size chart modal and Size Recommender active on a clean Dawn product page, FitGrid loaded three files: `fitgrid.css` (`3.7 kB`), `fitgrid.js` (`3.3 kB`), and `fitgrid-rec.js` (`4.2 kB`). The DevTools footer reported **`3 requests | 11.3 kB transferred | 31.2 kB resources`**, with zero external API requests.
+With both the size guide modal and Size Recommender enabled on a clean Dawn product page, FitGrid loaded `fitgrid.css` (`3.7 kB`), `fitgrid.js` (`3.3 kB`), and `fitgrid-rec.js` (`4.2 kB`). DevTools reported **`3 requests | 11.3 kB transferred | 31.2 kB resources`**, with zero external API calls.
 
-![Chrome DevTools Network capture for FitGrid on a clean Shopify Dawn dev store showing 3 requests and 11.3 kB transferred](/images/blog/fitgrid-devtools-network.jpg)
+<ProofFigure
+  src="/images/blog/fitgrid-devtools-network.jpg"
+  alt="Chrome DevTools Network capture for FitGrid on a clean Shopify Dawn dev store showing 3 requests and 11.3 kB transferred"
+  label="FitGrid on Shopify Dawn · Chrome DevTools Network (Disable cache)"
+  badge="3 requests · 11.3 kB transferred"
+  caption="Filtered by -domain:fitgrid-dev-store.myshopify.com fitgrid on a clean Dawn product page (Dec 27, 2026). Total app footprint is 11.3 kB transferred and 31.2 kB unpacked resources."
+/>
 
-## Inline JSON payloads vs. native semantic HTML tables
+<details class="tech-details">
+  <summary>How to verify these numbers yourself (and why we skipped PageSpeed totals)</summary>
+  <div class="tech-details-body">
+    <p>
+      MP's demo store and FitGrid's Dawn dev store run different themes, product photos, and background scripts, so comparing cross-store PageSpeed totals would measure theme differences rather than the apps. Isolating app-owned network requests keeps the comparison fair.
+    </p>
+    <ol>
+      <li>Open Chrome, press <code>F12</code>, open the <strong>Network</strong> tab, check <strong>Disable cache</strong>, and select <strong>All</strong>.</li>
+      <li>Load MP's official demo (<code>mp-size-chart-size-guide-demo.myshopify.com/products/lace-dress</code>) and filter by <code>-domain:mp-size-chart-size-guide-demo.myshopify.com mp-size-chart</code>.</li>
+      <li>Load FitGrid's Dawn dev page (<code>fitgrid-dev-store.myshopify.com/products/ocean-blue-shirt</code>) and filter by <code>-domain:fitgrid-dev-store.myshopify.com fitgrid</code>.</li>
+    </ol>
+  </div>
+</details>
+
+## Why native HTML size charts help Google and AI shopping assistants
 
 <p class="answer-first">
-  In our raw HTML inspection (Ctrl+U), MP's lace-dress demo stored chart data inside an inline script payload as tableData JSON instead of semantic HTML table markup. FitGrid renders standard HTML table rows directly in the initial response, which is easier for screen readers, search engines, and AI shopping crawlers to parse.
+  In our page-source check (Ctrl+U), MP's lace-dress demo placed chart rows inside an inline script block as raw tableData JSON instead of a semantic HTML table. FitGrid prints a standard HTML table directly in the initial page response, making measurements simpler for screen readers, Google, and AI shopping assistants to read.
 </p>
 
-On FitGrid's Dawn product page, `view-source` contains accessible HTML table rows rendered directly from Shopify Metaobjects:
+On FitGrid's Dawn product page, `view-source` includes accessible HTML table rows rendered directly from Shopify Metaobjects:
 
 ```html
 <!-- FitGrid: native semantic HTML table in initial page source -->
@@ -110,7 +184,7 @@ On FitGrid's Dawn product page, `view-source` contains accessible HTML table row
 </tr>
 ```
 
-On MP's official `lace-dress` demo page, `view-source` did not output a semantic `<table>` element for the chart. Instead, the measurements lived inside an inline JavaScript data object under `"tableData"`:
+On MP's official `lace-dress` demo page, `view-source` did not output a semantic `<table>` element for the chart. Instead, the measurements sat inside a script payload under `"tableData"`:
 
 ```json
 // MP Size Chart official lace-dress demo (Ctrl+U view-source):
@@ -123,68 +197,54 @@ On MP's official `lace-dress` demo page, `view-source` did not output a semantic
 }
 ```
 
-One extra detail we observed on that specific `lace-dress` demo page: searching `Ctrl+U` for `Bust` returned 22 matches inside the inline JSON payload, including unrelated `Bra Size` and `Under Bust` chart data loaded on that demo store. That may be specific to how the demo store is configured, so we do not assume every live MP store embeds extra charts on each product page. Even on a single-chart product page, though, inline JSON inside a `<script>` tag still requires JavaScript hydration before an accessible `<table>` exists in the DOM.
+One extra detail we saw on that specific `lace-dress` demo page: searching `Ctrl+U` for `Bust` returned 22 matches inside that inline JSON payload, including unrelated `Bra Size` and `Under Bust` tables loaded on the demo store. That may simply reflect how the demo store is configured, so we do not assume every live MP store embeds extra charts on every product page. Even on a single-chart page, though, inline script JSON still waits on JavaScript before an accessible HTML `<table>` appears in the page.
 
-If you want to inspect clean static table markup for a single product right away, you can test our free [Shopify HTML Size Chart Generator](/tools/shopify-size-chart-generator) without installing anything.
+If you want to preview clean, zero-script HTML table markup for a product right now, try our free [Shopify HTML Size Chart Generator](/tools/shopify-size-chart-generator).
 
-## Monthly recommendation quotas vs. flat-rate in-browser matching
-
-<p class="answer-first">
-  MP's public App Store pricing ties its tiers to monthly AI recommendation quotas: 800/mo on Growth ($6.95), 2,000/mo on Pro ($12.95), and 5,000/mo on Advanced ($24.95). FitGrid calculates size matches inside the shopper's browser with zero monthly recommendation limits on Growth ($7.99/mo) and Pro ($14.99/mo).
-</p>
-
-We stick strictly to each vendor's published plan terms here. On MP's Shopify App Store listing (verified December 26, 2026), the stated monthly AI recommendation allowances are:
-
-- **Growth ($6.95/mo):** 10 charts, up to 800 AI recommendations per month
-- **Pro ($12.95/mo):** unlimited charts, up to 2,000 AI recommendations per month
-- **Advanced ($24.95/mo):** up to 5,000 AI recommendations per month
-
-For stores with steady catalog traffic or seasonal spikes (like holiday promos or influencer drops), 800 or 2,000 recommendation runs can fill up quickly on popular apparel SKUs, bumping you toward the $24.95/mo Advanced tier. FitGrid takes a different approach: the recommender runs locally in JavaScript (`fitgrid-rec.js`, 4.2 kB) using the measurements already present in your chart.
-
-- **FitGrid Growth ($7.99/mo or $79/yr):** up to 15 charts, AND/OR targeting rules, Rule Checker, and the Basic Size Recommender (exact body measurements) with no monthly recommendation cap.
-- **FitGrid Pro ($14.99/mo or $149/yr):** unlimited charts, the Full Size Recommender (height and weight plus exact measurements), coverage audits, and 30-day anonymous analytics with no monthly recommendation cap.
-
-Both paid FitGrid tiers include a **7-day free trial**, and no shopper measurements ever leave the visitor's browser. To see how much even a small drop in size-related returns saves your margin each month, run your store's numbers through our free [Apparel Return Cost Calculator](/tools/apparel-return-cost-calculator).
-
-![FitGrid in-browser Find Your Size recommender interface matching height, weight, and fit preference](/images/apps/fitgrid/size-recommender.png)
-
-## When you should choose MP Size Chart instead of FitGrid
+## Who should stay with MP Size Chart vs. switch to FitGrid
 
 <p class="answer-first">
-  Stick with MP Size Chart if you want a 5.0-rated Built for Shopify app backed by 869 reviews, prefer slightly lower starting prices ($6.95/mo or $12.95/mo), and comfortably stay within 800 to 2,000 monthly AI recommendations.
+  Stay with MP Size Chart if you want a 5.0-rated Built for Shopify app backed by 869 reviews, prefer $6.95/mo or $12.95/mo pricing, and stay well under 800 to 2,000 monthly AI recommendations. Switch to FitGrid if lighter mobile product pages, uncapped local recommendations, and combined AND/OR catalog rules matter more.
 </p>
 
-MP Size Chart works well for many Shopify stores, and switching makes little sense if it already fits your workflow:
+<VerdictSplit
+  competitorTitle="Stay with MP Size Chart if..."
+  competitorPoints={[
+    "You value a large public track record: MP's 5.0 rating across 869 reviews and Built for Shopify badge give proven reliability that a brand-new independent app cannot match yet.",
+    "You want unlimited charts at $12.95/mo (MP Pro vs. $14.99/mo on FitGrid Pro) and never get close to 2,000 monthly AI recommendations.",
+    "You need 3 charts on a free plan and simple product-by-product assignment covers your store."
+  ]}
+  fitgridTitle="Switch to FitGrid if..."
+  fitgridPoints={[
+    "You want to replace 12 JavaScript bundles (172 kB / 603 kB unpacked) with 3 small files (11.3 kB / 31.2 kB unpacked) on mobile product pages.",
+    "High-traffic launches or seasonal peaks would push you past MP's 2,000 monthly recommendation cap toward $24.95/mo.",
+    "You want shopper height, weight, and body measurements calculated inside the browser with zero PII sent to external servers.",
+    "You want multi-condition AND/OR catalog rules (like Vendor + Product Type) plus a storewide audit that exports uncovered products to CSV."
+  ]}
+/>
 
-- You value a large public track record. MP's 5.0 average across 869 reviews and Built for Shopify status give merchants proven reliability that a brand-new independent app cannot match yet.
-- Your store wants unlimited charts at $12.95/mo (MP Pro vs. $14.99/mo on FitGrid Pro) and never gets close to 2,000 monthly recommendations.
-- You need 3 active charts on a free plan and simple product-level assignment is all your store requires.
+<ProofFigure
+  src="/images/apps/fitgrid/size-recommender.png"
+  alt="FitGrid in-browser Find Your Size recommender interface matching height, weight, and fit preference"
+  label="FitGrid storefront UI · In-browser Size Recommender"
+  badge="Zero shopper PII · Uncapped"
+  caption="Shoppers pick Snug, Regular, or Loose fit and get an instant highlighted row match right inside the browser, with no monthly recommendation cap or server round-trip."
+/>
 
-If you are weighing Kiwi alongside MP before picking a lightweight OS 2.0 setup, read our companion breakdown in [Kiwi Size Chart Alternative for Lightweight Shopify Stores](/blog/kiwi-size-chart-alternative).
+You can review all screenshots, pricing boundaries, and privacy details on the [FitGrid overview page](/apps/fitgrid). Also weighing Kiwi before making a call? Read our companion breakdown in [Kiwi Size Chart Alternative for Lightweight Shopify Stores](/blog/kiwi-size-chart-alternative).
 
-## When FitGrid is the better fit
+## How to switch from MP Size Chart without touching theme code
 
 <p class="answer-first">
-  Choose FitGrid if cutting storefront JavaScript from 172 kB (603 kB unpacked) down to 11.3 kB (31.2 kB unpacked) matters for mobile conversion, or if you want uncapped in-browser recommendations, semantic HTML tables, and combined AND/OR targeting rules.
+  Switching takes one table at a time through FitGrid's Import Table tool on the Free plan, followed by adding your targeting rules and swapping the Theme Editor App Block with zero Liquid edits.
 </p>
 
-FitGrid makes the most sense when:
+Before you start, keep the same four practical boundaries in mind: FitGrid imports one table at a time, **Webpage Table Code (HTML / JSON)** is paste-only (file uploads live under **Excel / CSV / Paste**), code/CSV/Google Sheets imports default to `cm` so inch charts need a one-click switch to `Inches (in)` (only **AI Image Import** detects `cm` vs. `in` automatically), and chart titles, measurement diagrams, targeting rules, and recommender settings are configured cleanly inside FitGrid.
 
-- Your mobile product pages already carry analytics, reviews, and upsell scripts, and you do not want 12 extra JavaScript bundles just to display a size chart.
-- High-traffic launches or seasonal surges would push you past 2,000 monthly recommendation caps and into a $24.95/mo tier.
-- You want shopper height, weight, and body inputs processed locally inside the browser with zero PII sent to external servers.
-- You want combined AND/OR catalog rules (for example, matching by Vendor plus Product Type) and a storewide audit that exports uncovered products to CSV.
+### 5-step switching checklist
 
-You can see all screenshots, plan boundaries, and privacy details on the [FitGrid app page](/apps/fitgrid).
-
-## How to switch from MP Size Chart to FitGrid
-
-<p class="answer-first">
-  Switching takes one table at a time through FitGrid's Import Table tool (available on the Free plan), followed by setting up your targeting rules and swapping the App Block in Shopify's Theme Editor with zero Liquid file edits.
-</p>
-
-1. Copy each rendered size table from your current setup, or pull together your original supplier CSV/Excel sheets (`.xlsx` multi-sheet up to 4 MB, `.csv`, `.tsv`, `.txt`), a shared Google Sheets link (one-time fetch), or a clean screenshot of the chart.
-2. In Shopify Admin, open **Size Charts > Import Table** in FitGrid (available on the Free plan). Use **Webpage Table Code (HTML / JSON)** to paste HTML table code (paste-only box), **Excel / CSV / Paste** to upload or paste spreadsheet data, **Google Sheets Link**, or **AI Image Import** (3/mo on Free, 30/mo on Growth, 100/mo on Pro).
-3. Check the parsed columns and confirm Base Unit in Basic Settings. FitGrid strips scripts, styles, and inline formatting automatically, normalizes fractions (`37 1/2`, `38½`) and European decimal commas (`96,5`), and skips non-length columns (`Size`, `US`, `UK`, `EU`, `Age`, `Weight`, `kg`, `lbs`, `mm`). Because code, CSV, and Google Sheets imports default to `cm`, switch Base Unit to `Inches (in)` manually for inch-based charts (only AI Image Import detects `cm` vs. `in` automatically).
-4. Table import brings over one measurement table per import. Enter your chart title, attach any measurement guide images or footnotes, assign your product matching rules, and configure the Size Recommender if needed.
-5. Toggle off MP's app embed in the Shopify Theme Editor, drag FitGrid's OS 2.0 Product Page App Block next to your size selector (or enable the optional Floating Button App Embed), and click **Save**.
+1. Copy each existing size table from your store, or pull together your original supplier spreadsheets (`.xlsx` multi-sheet up to 4 MB, `.csv`, `.tsv`, `.txt`), a shared Google Sheets link (one-time fetch), or clean screenshots of your charts.
+2. In Shopify Admin, open FitGrid and go to **Size Charts > Import Table** (available on the Free plan). Choose **Webpage Table Code (HTML / JSON)** to paste table code, **Excel / CSV / Paste** for spreadsheets, **Google Sheets Link**, or **AI Image Import** (3/mo on Free, 30/mo on Growth, 100/mo on Pro).
+3. Review the cleaned preview and confirm **Base Unit** in Basic Settings. FitGrid strips scripts, inline styles, and extra banner rows automatically, cleans fractions (`37 1/2`, `38½`) and decimal commas (`96,5`), and skips non-length columns (`Size`, `US`, `UK`, `EU`, `Age`, `Weight`, `kg`, `lbs`, `mm`). Switch Base Unit to `Inches (in)` if your table uses inches.
+4. Enter your chart title, attach any measurement diagrams or footnotes, assign your product matching rules, and configure the Size Recommender if needed.
+5. Toggle off MP's app embed in Shopify Theme Editor, add FitGrid's OS 2.0 Product Page App Block next to your size selector (or enable the optional Floating Button App Embed), and click **Save**.

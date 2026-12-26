@@ -1,0 +1,108 @@
+---
+export interface BarRow {
+  label: string;
+  valueText: string;
+  subtext?: string;
+  percent: number;
+  highlight?: boolean;
+}
+
+export interface MetricItem {
+  label: string;
+  fitgrid: string;
+  competitor: string;
+  note?: string;
+}
+
+export interface Props {
+  eyebrow?: string;
+  competitorName: string;
+  bars: BarRow[];
+  barCaption?: string;
+  metrics: MetricItem[];
+}
+
+const {
+  eyebrow = 'At a glance · Verified Dec 2026',
+  competitorName,
+  bars,
+  barCaption,
+  metrics,
+} = Astro.props;
+---
+
+<section
+  class="not-prose my-8 overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)]"
+  aria-label={`Summary comparison of FitGrid and ${competitorName}`}
+>
+  <div class="border-b border-[var(--border)] bg-[var(--surface-subtle)] px-5 py-3">
+    <p class="font-mono text-[11px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+      {eyebrow}
+    </p>
+  </div>
+
+  <div class="p-5 sm:p-6">
+    <div class="space-y-4">
+      {
+        bars.map((bar) => (
+          <div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <span class:list={[bar.highlight ? 'font-semibold text-[var(--text)]' : 'font-medium text-[var(--text-muted)]']}>
+                {bar.label}
+              </span>
+              <span class="font-mono text-xs font-medium text-[var(--text)]">
+                {bar.valueText}
+                {bar.subtext && (
+                  <span class="ml-1.5 font-normal text-[var(--text-muted)]">
+                    ({bar.subtext})
+                  </span>
+                )}
+              </span>
+            </div>
+            <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+              <div
+                class:list={[
+                  'h-full rounded-full transition-all',
+                  bar.highlight
+                    ? 'bg-emerald-600 dark:bg-emerald-500'
+                    : 'bg-slate-400/75 dark:bg-slate-500/70',
+                ]}
+                style={`width: ${Math.max(4, Math.min(100, bar.percent))}%`}
+              />
+            </div>
+          </div>
+        ))
+      }
+      {
+        barCaption && (
+          <p class="pt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+            {barCaption}
+          </p>
+        )
+      }
+    </div>
+
+    <div class="mt-6 grid gap-3 border-t border-[var(--border)] pt-5 sm:grid-cols-3">
+      {
+        metrics.map((item) => (
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3.5">
+            <p class="font-mono text-[10px] font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              {item.label}
+            </p>
+            <p class="mt-1.5 text-sm font-semibold text-emerald-700 dark:text-emerald-400">
+              {item.fitgrid}
+            </p>
+            <p class="mt-1 text-xs leading-snug text-[var(--text-muted)]">
+              vs. {competitorName}: {item.competitor}
+            </p>
+            {item.note && (
+              <p class="mt-1 text-[11px] leading-snug text-[var(--text-muted)] opacity-85">
+                {item.note}
+              </p>
+            )}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
