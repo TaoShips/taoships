@@ -55,7 +55,7 @@ Here is what actually changes for your store when you switch:
 - **Faster product pages (on mobile and desktop)**: Smaller, fewer app files load faster everywhere—especially on phones. Replacing 12 separate script files (603 kB unpacked) with 3 tiny files (31.2 kB unpacked) helps shoppers clicking in from ads or search see your photos and tap Add to Cart without lag or bouncing.
 - **Faster chart setup (no manual typing)**: Paste supplier tables, upload Excel/CSV, pull from a shared Google Sheet, or paste a screenshot with AI Image Import (3/mo on Free, 30/mo on Growth, 100/mo on Pro) to turn image size charts into live cm/in tables in seconds.
 - **Built for Google search, AI shopping & accessibility**: Instead of hiding chart data inside a script, FitGrid puts a standard HTML size table directly into your product page—making your measurements easy for Google to index, readable by AI shopping tools (ChatGPT, Perplexity, Google AI Mode), and clean for screen readers supporting WCAG/ADA accessibility.
-- **Shopper privacy & missing-chart alerts**: Measurements never leave the shopper's phone or laptop (simpler GDPR/privacy compliance), and Growth/Pro add multi-brand AND/OR rules plus a storewide scan to catch any product missing a size guide.
+- **Shopper privacy & missing-chart alerts**: Measurements never leave the shopper's phone or laptop, FitGrid requests zero Shopify order or customer-data permissions (simpler GDPR compliance), and Growth/Pro add multi-brand AND/OR rules plus a storewide scan to catch any product missing a size guide.
 
 With 869 reviews averaging 5.0 stars on the Shopify App Store, MP Size Chart is still a very reliable app for smaller stores. Switching mainly pays off when page speed matters to your store or your traffic is outgrowing monthly recommendation limits.
 
@@ -126,7 +126,7 @@ FitGrid uses flat pricing without monthly recommendation quotas: **Free ($0 fore
 
 **What those monthly caps mean in daily store traffic:** `800` recommendations a month sounds large on paper, yet over a 30-day month it averages **about 26 recommendations a day**—and `2,000/month` averages **about 66 a day**. For stores running steady ads or seasonal drops where shoppers test sizes across several items, crossing 2,000 monthly checks pushes MP stores toward the $24.95/mo Advanced tier. FitGrid calculates matches directly inside the shopper's browser, so traffic spikes never trigger plan upgrades, size results appear instantly with no loading delay, zero body measurements ever leave the visitor's phone or laptop, and FitGrid never requests access to your store's orders or customer profiles (easier for EU/UK GDPR privacy rules).
 
-For multi-brand or multi-supplier catalogs, FitGrid Growth and Pro also add combined AND/OR rules (such as Vendor + Product Type), a Rule Checker debugger, and a storewide coverage audit that exports uncovered products to CSV—preventing new arrivals from going live without a chart and generating avoidable returns.
+For multi-brand or multi-supplier catalogs, FitGrid Growth and Pro also add combined AND/OR rules (such as Vendor + Product Type), a Rule Checker to test which chart matches each product, and a storewide coverage audit that exports uncovered products to CSV—preventing new arrivals from going live without a chart and generating avoidable returns.
 
 Want to see how much even a small reduction in size returns adds back to monthly profit? Run your own store numbers through our free [Apparel Return Cost Calculator](/tools/apparel-return-cost-calculator).
 
@@ -160,7 +160,7 @@ Want to see how much even a small reduction in size returns adds back to monthly
 ## Google search, AI shopping & accessibility
 
 <div class="answer-first">
-  When shoppers paste your product link into ChatGPT, Perplexity, or Google AI Mode to ask if a size will fit them, plain HTML tables are the easiest format for those tools to read right away. FitGrid prints a standard HTML size table directly inside your product page, while MP's lace-dress demo stored chart data inside a JavaScript code block (`tableData` JSON) that basic crawlers and AI text extractors often skip.
+  When shoppers paste your product link into ChatGPT, Perplexity, or Google AI Mode to ask if a size will fit them, plain HTML tables are the easiest format for those tools to read right away. FitGrid prints a standard HTML size table directly inside your product page, while MP's lace-dress demo stored chart data inside a JavaScript code block (`tableData` JSON) that basic crawlers and AI shopping tools often skip.
 </div>
 
 On FitGrid's test product page, the size chart appears as a normal HTML table right inside the page:
@@ -178,7 +178,7 @@ On MP's official `lace-dress` demo page, no standard HTML `<table>` appeared in 
 
 ```text
 // MP Size Chart official lace-dress demo (initial page HTML):
-// No <table> tag in page HTML — chart columns sit inside script JSON
+// No <table> tag in page HTML — chart columns sit inside inline script JSON ("tableData")
 {"id":"col3","name":"Height (cm)","type":"value","order":2},
 {"id":"col4","name":"Weight (kg)","type":"value","order":3},
 {"id":"col5","name":"Waist (cm)","type":"value","order":4}
