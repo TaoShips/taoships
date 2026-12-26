@@ -237,3 +237,11 @@
   font-size: 0.95rem;
   line-height: 1.65;
 }
+
+.answer-first > p {
+  margin: 0;
+}
+
+.answer-first > p + p {
+  margin-top: 0.5rem;
+}
