@@ -46,12 +46,17 @@ import ProofFigure from '@/components/blog/ProofFigure.astro';
 ## Should you switch from Kiwi?
 
 <div class="answer-first">
-  Most Shopify clothing stores look for a Kiwi Size Chart alternative for two practical reasons: monthly order-volume fees on Kiwi's recommender plans, or heavy app files slowing down mobile product pages. FitGrid keeps pricing flat at every order tier ($7.99/mo Growth or $14.99/mo Pro), cuts app weight from 127.6 kB down to 11.3 kB, and removes free-plan watermarks.
+  Most Shopify clothing stores look for a Kiwi Size Chart alternative for two practical reasons: monthly order-volume fees on Kiwi's recommender plans, or heavy app files slowing down mobile product pages. Switching to FitGrid gives you predictable flat pricing ($7.99/mo Growth or $14.99/mo Pro), much faster mobile product pages (11.3 kB vs. 127.6 kB+), plain HTML tables readable by Google and AI shopping assistants, and zero watermarks even on Free.
 </div>
 
-Kiwi Size Chart is one of the longest-running sizing apps on Shopify, backed by 1,259 reviews and deep customization options. If your store runs smoothly on Kiwi today and order-based billing barely registers on your bill, switching is rarely urgent.
+Here is what switching from Kiwi to FitGrid actually changes for your store—without having to decode developer metrics:
 
-The trade-off usually shows up during busy sales (like Black Friday or new product drops) or when you look into why mobile product pages feel slow. Kiwi loads an external widget and pulls chart data from Kiwi's servers after the page opens, and its recommender plans rise with monthly store orders. FitGrid stores your charts directly inside Shopify so the size table is already part of your product page, backed by three tiny files and one flat monthly bill.
+- **Predictable bills during sales spikes**: Your bill stays flat during Black Friday, holiday rushes, and new drops instead of climbing with monthly order volume.
+- **Less wasted ad spend on mobile**: Replacing 127.6 kB+ of third-party files and an extra server trip with 3 tiny Shopify-hosted files (11.3 kB total) helps mobile shoppers from Instagram, TikTok, or Meta ads reach your product photos and Add to Cart button faster.
+- **Visible to Google and AI shopping tools**: FitGrid prints a plain HTML table directly inside your product page so search engines and AI shopping assistants (ChatGPT, Perplexity, Google AI Mode) can actually read your measurements.
+- **Cleaner look & fewer mismatched charts**: Zero "Powered by" watermark on Free, plus multi-brand AND/OR rules and an uncovered-product audit so new arrivals never go live without a size guide.
+
+Kiwi Size Chart is still one of the longest-running sizing apps on Shopify, backed by 1,259 reviews and deep customization options. If your store runs smoothly on Kiwi today and order-based billing barely registers on your bill, switching is rarely urgent. The trade-off usually shows up as order volume rises or when mobile conversion rates start feeling the drag of third-party scripts.
 
 <ComparisonScorecard
   eyebrow="At a glance · App files only"
@@ -122,6 +127,8 @@ On **mid-tier ($7.99/mo)**, Kiwi Premium covers 10 charts with flat billing and 
 
 On **full-featured ($14.99/mo+)**, Kiwi Plus ($14.99/mo for 20 charts + 10 recommenders) and Ultimate ($26.99/mo for unlimited charts) both add order-volume fees as your store grows. FitGrid Pro ($14.99/mo or $149/yr) includes unlimited charts, the Full Size Recommender (height and weight plus exact measurements), storewide coverage audits, and 30-day anonymous analytics with zero order fees. Both paid FitGrid plans include a **7-day free trial**.
 
+**Why this matters in practice:** When a clothing store doubles orders during a product drop or holiday sale, flat pricing keeps every extra order in your margin instead of triggering a higher app invoice at month-end. And on multi-brand stores, FitGrid's AND/OR rules (such as Vendor + Product Type) and uncovered-product CSV audit catch new products missing a chart before they turn into avoidable size exchanges.
+
 Not sure whether a size recommender pays for itself in fewer exchanges? Plug your average order value and return rate into our free [Apparel Return Cost Calculator](/tools/apparel-return-cost-calculator) to see what each avoided size return saves.
 
 ## Storefront speed: Kiwi vs. FitGrid
@@ -130,7 +137,11 @@ Not sure whether a size recommender pays for itself in fewer exchanges? Plug you
   Your product page already loads product photography, variant selectors, reviews, and ad pixels. On a clean single load, Kiwi adds 127.6 kB of core files (423.4 kB unpacked in the browser) plus an extra trip to Kiwi's servers before the chart appears, while FitGrid adds 11.3 kB across three small files (31.2 kB unpacked) and opens right away.
 </div>
 
-On desktop Wi-Fi, an extra 400 kB of app files is easy to overlook. On mobile phones coming from Instagram, TikTok, or Meta ads, heavier third-party files compete directly with your product photos and Add to Cart button.
+**What that file size gap actually means for your store:**
+
+- **Higher mobile bounce risk on paid traffic**: Most apparel traffic arrives on phones over cellular connections from Instagram, TikTok, or Meta ads. Downloading, unpacking, and running 423 kB+ of extra code competes directly with your hero images, variant pickers, and Add to Cart button—and even small mobile delays cost conversions you already paid ad dollars to bring in.
+- **No external server wait or button flicker**: Because Kiwi waits for an external `/getSizingChart` response after the page loads, the size chart button and data depend on a third-party round-trip. FitGrid serves your charts directly from Shopify with zero external API calls, so modals open instantly with no layout shift.
+- **Instant, private recommendations**: FitGrid's Size Recommender runs inside the shopper's own browser (`fitgrid-rec.js`, 4.2 kB). Shoppers get instant fit matches with zero loading spinner, and no personal body measurements are ever sent to or stored on external servers—making privacy compliance (such as EU/UK GDPR) far simpler.
 
 <ProofFigure
   src="/images/blog/kiwi-devtools-network.jpg"
@@ -173,7 +184,10 @@ On Kiwi's dress demo, searching the page HTML (`Ctrl+U`) for `Bust` returned **`
 // Chart rows load afterward via GET /getSizingChart (2.0 kB)
 ```
 
-Human shoppers on Chrome still see the Kiwi chart once the widget finishes loading. Search crawlers and AI shopping assistants that read page HTML directly, however, can only see what is already in the page.
+Human shoppers on Chrome still see the Kiwi chart once the widget finishes loading. **Why HTML visibility matters for real sales:**
+
+- **AI shopping assistants can actually verify your fit**: Shoppers increasingly paste Shopify product links into ChatGPT, Perplexity, or Google AI Mode to ask *"Does size XXL fit a 120 cm chest?"* When an AI fetcher reads raw page HTML and finds zero measurements, it either tells the buyer the store does not list sizing—or recommends a competitor whose measurements are readable in HTML.
+- **Stronger Google indexing & accessibility**: A standard semantic `<table>` (with proper `<th scope="row">` headers) gives Google clean structured context on product pages and works smoothly with screen readers for accessible shopping (WCAG/ADA).
 
 If you only sell one or two static items and want a zero-script HTML table right now, build one with our free [Shopify HTML Size Chart Generator](/tools/shopify-size-chart-generator).
 
