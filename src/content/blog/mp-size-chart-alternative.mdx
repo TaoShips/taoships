@@ -46,15 +46,16 @@ import ProofFigure from '@/components/blog/ProofFigure.astro';
 ## Should you switch from MP Size Chart?
 
 <div class="answer-first">
-  If you are looking for an MP Size Chart (formerly Avada) alternative, you probably want faster-loading mobile product pages or a size recommender that does not cap how many shoppers can use it each month. Switching to FitGrid removes monthly recommendation limits completely, cuts app files from 12 JavaScript bundles down to 3 tiny files (15x smaller), puts plain HTML tables directly into your product pages for Google and AI shopping, and keeps shopper measurements private inside their browser.
+  If you are looking for an MP Size Chart (formerly Avada) alternative, you probably want faster-loading mobile product pages or a size recommender that does not cap how many shoppers can use it each month. Switching to FitGrid removes monthly recommendation limits completely, cuts app files from 12 script files down to 3 tiny files (15x smaller), puts plain HTML tables directly into your product pages for Google and AI shopping, and keeps shopper measurements private inside their browser.
 </div>
 
-Here is what switching from MP Size Chart to FitGrid actually improves for your store—in plain English, without needing to decode developer metrics:
+Here is what actually changes for your store when you switch:
 
-- **Never hit a mid-month recommendation ceiling**: MP's 800/month cap works out to about 26 recommendations a day (and 2,000/month is about 66 a day). FitGrid calculates size matches inside the shopper's browser with zero monthly limit, so ad spikes never force an upgrade to $24.95/mo.
-- **Faster mobile pages (less wasted ad spend)**: Smaller, fewer app files load much faster on phones. Replacing 12 separate script bundles (603 kB unpacked) with 3 tiny files (31.2 kB unpacked) helps mobile buyers from Meta or TikTok ads reach your photos and Add to Cart button faster.
-- **Readable by Google & AI shopping tools**: FitGrid prints a plain HTML `<table>` directly inside your product page instead of hiding chart data inside a script block, so search engines and AI assistants can answer buyer sizing questions accurately.
-- **Shopper privacy & catalog leak checks**: Measurements never leave the shopper's device (simpler GDPR/privacy compliance), and Growth/Pro include multi-brand AND/OR rules plus a storewide audit to spot products missing a size guide.
+- **Never hit a mid-month recommendation ceiling**: MP's 800/month cap works out to about 26 recommendations a day (and 2,000/month is about 66 a day). FitGrid calculates size matches inside the shopper's browser with zero monthly limit, so busy weeks or holiday sales never force an upgrade to $24.95/mo.
+- **Faster mobile product pages**: Smaller, fewer app files load much faster on phones. Replacing 12 separate script files (603 kB unpacked) with 3 tiny files (31.2 kB unpacked) helps shoppers clicking in from ads or search see your photos and tap Add to Cart without lag or bouncing.
+- **Faster chart setup (no manual typing)**: Paste supplier tables, upload Excel/CSV, pull from a shared Google Sheet, or paste a screenshot with AI Image Import (3/mo on Free, 30/mo on Growth, 100/mo on Pro) to turn image size charts into live cm/in tables in seconds.
+- **Readable by Google & AI shopping tools**: FitGrid builds a plain HTML size table directly into your product page instead of hiding chart data inside a script, so Google, ChatGPT, and Perplexity can read your measurements and answer buyer fit questions accurately.
+- **Shopper privacy & missing-chart alerts**: Measurements never leave the shopper's phone or laptop (simpler GDPR/privacy compliance), and Growth/Pro add multi-brand AND/OR rules plus a storewide scan to catch any product missing a size guide.
 
 With 869 reviews averaging 5.0 stars on the Shopify App Store, MP Size Chart is still a very reliable app for smaller stores. Switching mainly pays off when mobile speed matters to your paid traffic or your store is outgrowing monthly recommendation limits.
 
@@ -109,7 +110,7 @@ With 869 reviews averaging 5.0 stars on the Shopify App Store, MP Size Chart is 
 | **Paid plans** | Growth $6.95/mo ($69.50/yr, 10 charts, 800 AI recs/mo); Pro $12.95/mo ($129.50/yr, unlimited charts, 2,000 AI recs/mo); Advanced $24.95/mo ($249.50/yr, 5,000 AI recs/mo) | Growth $7.99/mo ($79/yr, 15 charts, exact-measurement rec, AND/OR rules); Pro $14.99/mo ($149/yr, unlimited charts, height/weight + measurements rec, audit &amp; analytics) |
 | **Free trial &amp; usage caps** | 14-day free trial on paid plans; monthly AI recommendation caps (800 / 2,000 / 5,000) | 7-day free trial on paid plans; flat-rate forever, zero caps |
 | **App file weight** | 12 JS files; 172 kB downloaded / 603 kB unpacked | 3 files; 11.3 kB downloaded / 31.2 kB unpacked; no external server calls |
-| **Google &amp; AI readability** | Stored as raw `"tableData"` JSON inside a script (no plain HTML table) | Plain HTML table built directly into the page |
+| **Google &amp; AI readability** | Hidden inside script code (`"tableData"` JSON; no plain HTML table) | Plain HTML table built directly into the page |
 | **Shopper privacy** | App-managed AI recommendation flow | Shopper measurements never leave their browser |
 | **Clean uninstall** | Theme Editor supported | No theme code edits (clean uninstall via Theme Editor) |
 
@@ -123,7 +124,7 @@ On MP's published Shopify App Store plans, **Free** includes 3 charts with produ
 
 FitGrid uses flat pricing without monthly recommendation quotas: **Free ($0 forever)** covers 2 charts with zero watermark and 3 AI screenshot imports/month; **Growth ($7.99/mo or $79/yr)** covers 15 charts, combined AND/OR targeting rules, Rule Checker, and the Basic Size Recommender (exact body measurements); and **Pro ($14.99/mo or $149/yr)** covers unlimited charts, the Full Size Recommender (height and weight plus exact measurements), coverage audits, and 30-day anonymous analytics.
 
-**What those monthly caps mean in daily store traffic:** `800` recommendations a month sounds large on paper, yet over a 30-day month it averages **about 26 recommendations a day**—and `2,000/month` averages **about 66 a day**. For stores running steady Meta/TikTok ads or seasonal drops where shoppers test sizes across several items, crossing 2,000 monthly checks pushes MP stores toward the $24.95/mo Advanced tier. FitGrid calculates matches directly inside the browser (`fitgrid-rec.js`, 4.2 kB), so traffic spikes never trigger plan upgrades, responses are instant with no loading delay, and zero body measurements ever leave the visitor's device (a clear win for EU/UK GDPR privacy expectations).
+**What those monthly caps mean in daily store traffic:** `800` recommendations a month sounds large on paper, yet over a 30-day month it averages **about 26 recommendations a day**—and `2,000/month` averages **about 66 a day**. For stores running steady ads or seasonal drops where shoppers test sizes across several items, crossing 2,000 monthly checks pushes MP stores toward the $24.95/mo Advanced tier. FitGrid calculates matches directly inside the shopper's browser, so traffic spikes never trigger plan upgrades, size results appear instantly with no loading delay, and zero body measurements ever leave the visitor's phone or laptop (easier for EU/UK GDPR privacy rules).
 
 For multi-brand or multi-supplier catalogs, FitGrid Growth and Pro also add combined AND/OR rules (such as Vendor + Product Type), a Rule Checker debugger, and a storewide coverage audit that exports uncovered products to CSV—preventing new arrivals from going live without a chart and generating avoidable returns.
 
@@ -132,13 +133,13 @@ Want to see how much even a small reduction in size returns adds back to monthly
 ## Storefront speed: MP Size Chart vs. FitGrid
 
 <div class="answer-first">
-  Smaller, fewer app files help mobile product pages load and respond faster—keeping paid-ad shoppers from bouncing before they tap Add to Cart. FitGrid runs on just 3 tiny files (11.3 kB downloaded, 31.2 kB unpacked), while MP Size Chart loaded 12 separate JavaScript files totaling 172 kB downloaded (603 kB unpacked) on its demo product page.
+  Smaller, fewer app files help mobile product pages load and respond faster—keeping shoppers from leaving before they tap Add to Cart. FitGrid runs on just 3 tiny files (11.3 kB downloaded, 31.2 kB unpacked), while MP Size Chart loaded 12 separate JavaScript files totaling 172 kB downloaded (603 kB unpacked) on its demo product page.
 </div>
 
-**Why 603 kB vs. 31.2 kB of unpacked code matters to real shoppers:**
+**What that file-size gap feels like on a shopper's phone:**
 
-- **Faster mobile interaction on cellular networks**: Product pages already carry your theme, high-res photos, reviews, and ad pixels. Downloading 12 separate script chunks and parsing 603 kB of JavaScript occupies the phone's main thread right when paid-ad visitors try to swipe product photos, pick a size, and tap Add to Cart.
-- **Better Core Web Vitals headroom**: Every extra 100+ kB third-party bundle eats into your theme's mobile performance budget. Keeping your size chart and recommender down to 3 files (31.2 kB unpacked) leaves more headroom for the apps that directly drive sales, such as reviews and upsells.
+- **Smoother shopping on mobile networks**: Product pages already load your theme, high-res photos, reviews, and ad pixels. Adding 12 extra script files (603 kB of code for the phone to unpack and run) makes mobile pages feel sluggish right when shoppers try to swipe product photos, pick a size, and tap Add to Cart.
+- **More speed room for your revenue apps**: Every heavy app slows down your theme a little more. Keeping your size chart and recommender down to 3 tiny files (31.2 kB) protects your Shopify speed score and leaves more room for apps that directly drive sales, such as reviews and bundles.
 
 <ProofFigure
   src="/images/blog/mp-devtools-network.jpg"
@@ -162,7 +163,7 @@ Want to see how much even a small reduction in size returns adds back to monthly
   When shoppers paste your product link into ChatGPT, Perplexity, or Google AI Mode to ask if a size will fit them, plain HTML tables are the easiest format for those tools to read right away. FitGrid prints a standard HTML size table directly inside your product page, while MP's lace-dress demo stored chart data inside a JavaScript code block (`tableData` JSON) that basic crawlers and AI text extractors often skip.
 </div>
 
-On FitGrid's Dawn product page, standard accessible table rows sit directly inside the Shopify page HTML:
+On FitGrid's test product page, the size chart appears as a normal HTML table right inside the page:
 
 ```html
 <!-- FitGrid: standard HTML table built into the product page -->
@@ -186,12 +187,12 @@ On MP's official `lace-dress` demo page, the initial page HTML (`Ctrl+U`) had no
 ]}
 ```
 
-On that specific `lace-dress` demo page, searching `Ctrl+U` for `Bust` also returned 22 hits inside the JSON block, including unrelated `Bra Size` and `Under Bust` charts set up on that demo store. That may simply reflect how the demo is configured, so we do not assume every live MP store behaves the same way. Even on a single-chart product page, though, script-embedded JSON still waits on JavaScript before a real `<table>` appears on screen.
+On that specific `lace-dress` demo page, searching `Ctrl+U` for `Bust` also returned 22 hits inside the JSON block, including unrelated `Bra Size` and `Under Bust` charts set up on that demo store. That may simply reflect how the demo is configured, so we do not assume every live MP store behaves the same way. Even on a normal single-chart product page, though, data stored inside a script still needs JavaScript to build the table on screen.
 
 **Why plain HTML matters for real search & AI traffic:**
 
-- **AI shopping assistants skip `<script>` tags**: Tools like ChatGPT, Perplexity, and Google AI Mode typically strip `<script>` blocks when extracting page text to answer *"Will size L fit a 108 cm chest?"* A real semantic `<table>` survives HTML-to-text extraction intact, while script-embedded JSON is often discarded—leaving AI assistants unable to confirm your fit.
-- **Cleaner Google indexing & screen-reader support**: Plain HTML tables with `<th scope="row">` headers give Google clear product-sizing context and remain immediately readable for shoppers using assistive screen readers (WCAG/ADA).
+- **AI shopping tools often ignore script blocks**: When a shopper pastes your product link into ChatGPT, Perplexity, or Google AI Mode and asks *"Will size L fit a 108 cm chest?"*, those tools usually skip hidden `<script>` blocks and only read plain page content. A standard HTML table stays visible so AI can answer accurately; script data is often missed.
+- **Better for Google search & accessibility**: Standard HTML tables are easy for Google to read on product pages and work smoothly with screen readers for shoppers who rely on accessibility tools (WCAG/ADA).
 
 Want to test clean, zero-script HTML table markup on a product right away? Try our free [Shopify HTML Size Chart Generator](/tools/shopify-size-chart-generator).
 
@@ -210,10 +211,10 @@ Want to test clean, zero-script HTML table markup on a product right away? Try o
   ]}
   fitgridTitle="Switch to FitGrid if..."
   fitgridPoints={[
-    "You want lighter, zero-flicker mobile product pages backed by 3 tiny files, native HTML tables, and a mobile bottom-sheet experience.",
+    "You want faster mobile product pages that open smoothly (3 tiny files, plain HTML tables, and a thumb-friendly slide-up sheet on phones).",
     "High-traffic launches or seasonal peaks would push you past MP's 2,000 monthly recommendation cap toward $24.95/mo.",
     "You want shopper height, weight, and body measurements calculated inside their browser with no personal measurements sent to external servers.",
-    "You want combined AND/OR catalog rules (like Vendor + Product Type), a Rule Checker debugger, and a storewide audit that exports uncovered products to CSV."
+    "You manage multi-brand catalogs and want combined AND/OR rules (like Vendor + Product Type), a Rule Checker to test which chart matches each product, and a storewide scan that exports uncovered products to CSV."
   ]}
 />
 

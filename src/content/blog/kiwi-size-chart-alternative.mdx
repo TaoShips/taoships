@@ -49,12 +49,13 @@ import ProofFigure from '@/components/blog/ProofFigure.astro';
   If you are looking for a Kiwi Size Chart alternative, you are likely tired of order-volume fees creeping up during busy months—or worried that heavy app scripts are slowing down your mobile product pages. Switching to FitGrid gives you flat monthly pricing ($7.99/mo or $14.99/mo with zero order fees), much faster mobile page loads (11x smaller app files), size tables that Google and AI shopping tools can actually read, and zero watermark even on the Free plan.
 </div>
 
-Here is what switching from Kiwi to FitGrid actually improves for your store—in plain English, without needing to read developer charts:
+Here is what actually changes for your store when you switch:
 
-- **No bill surprises during sales spikes**: Your monthly cost stays flat through Black Friday, holiday rushes, and product drops instead of climbing as your order count grows.
-- **Faster mobile product pages (less wasted ad spend)**: Smaller app files mean faster loading on phones. Replacing 127.6 kB+ of third-party files and an extra server trip with 3 tiny Shopify-hosted files (11.3 kB total) helps shoppers from Instagram, TikTok, or Meta ads see your photos and tap Add to Cart faster.
-- **Readable by Google and AI shopping assistants**: FitGrid builds a plain HTML size table directly into your product page, so Google, ChatGPT, and Perplexity can read your measurements and answer buyer fit questions accurately.
-- **Cleaner look & fewer missing size guides**: Zero "Powered by" watermark on Free, plus multi-brand AND/OR matching rules and an uncovered-product audit so new arrivals never launch without a size chart.
+- **No bill surprises during sales spikes**: Your monthly price stays flat through Black Friday, holiday rushes, and product drops instead of climbing as your order count grows.
+- **Faster mobile product pages**: Smaller app files load much faster on phones. Replacing 127.6 kB+ of external files and an extra server trip with 3 tiny Shopify-hosted files (11.3 kB total) helps shoppers clicking in from ads or search see your photos and tap Add to Cart without lag or bouncing.
+- **Faster chart setup (no manual typing)**: Paste existing Kiwi tables, upload Excel/CSV, pull from a shared Google Sheet, or paste a screenshot with AI Image Import (3/mo on Free, 30/mo on Growth, 100/mo on Pro) to turn supplier image charts into live cm/in tables in seconds.
+- **Readable by Google and AI shopping tools**: FitGrid builds a plain HTML size table directly into your product page, so Google, ChatGPT, and Perplexity can read your measurements and answer buyer fit questions accurately.
+- **Cleaner look & fewer missing size guides**: Zero "Powered by" watermark even on Free, plus multi-brand AND/OR rules and a storewide scan so new arrivals never launch without a size chart.
 
 Kiwi Size Chart is still a solid, well-established app with 1,259 reviews and deep customization options. If your store runs fine on Kiwi today and order-based fees barely affect your bill, there is no rush to switch. Switching pays off most when order volume grows or mobile page speed starts hurting paid-ad conversions.
 
@@ -110,7 +111,7 @@ Kiwi Size Chart is still a solid, well-established app with 1,259 reviews and de
 | **Free trial &amp; extra fees** | 14-day free trial on paid plans; order-volume fees on Plus and Ultimate | 7-day free trial on paid plans; flat-rate forever |
 | **App file weight** | 127.6 kB core (about 134 kB w/ shop styles &amp; data); 423.4 kB unpacked* | 11.3 kB total (3 files); 31.2 kB unpacked; no external server calls |
 | **Google &amp; AI readability** | Not in page HTML (`0/0` for `Bust`; fetched after load) | Plain HTML table built directly into the page |
-| **Shopper privacy** | External Kiwi widget + telemetry logs (`/log`); see Kiwi's privacy policy | Shopper measurements never leave their browser |
+| **Shopper privacy** | Loads from Kiwi's servers with tracking logs (`/log`); see Kiwi's privacy policy | Shopper measurements never leave their browser |
 | **Clean uninstall** | Theme Editor supported; older installs may leave theme snippets | No theme code edits (clean uninstall via Theme Editor) |
 
 *\*Kiwi's official demo page currently loads three copies of its main script (`v=319`, `v=318`, `v=342`) plus two measurement PNGs (`270 kB`), bringing its raw DevTools footer to `21 requests / 649 kB transferred / 1,456 kB resources`. To keep things fair, the table above counts one clean load only.*
@@ -134,14 +135,14 @@ Not sure whether a size recommender pays for itself in fewer exchanges? Plug you
 ## Storefront speed: Kiwi vs. FitGrid
 
 <div class="answer-first">
-  Smaller app files mean faster-loading mobile product pages—and less risk of paid-ad shoppers leaving before they tap Add to Cart. FitGrid runs on just 3 tiny files (11.3 kB total, 31.2 kB unpacked) with no external server wait, while a single clean load of Kiwi adds over 11x more code (127.6 kB downloaded, 423.4 kB unpacked) plus an extra trip to Kiwi's servers before your chart appears.
+  Smaller app files mean faster-loading mobile product pages—helping shoppers stay on the page and tap Add to Cart instead of bouncing. FitGrid runs on just 3 tiny files (11.3 kB total, 31.2 kB unpacked) with no external server wait, while a single clean load of Kiwi adds over 11x more code (127.6 kB downloaded, 423.4 kB unpacked) plus an extra trip to Kiwi's servers before your chart appears.
 </div>
 
-**What that file size gap actually means for your store:**
+**What that file-size gap feels like on a shopper's phone:**
 
-- **Higher mobile bounce risk on paid traffic**: Most apparel traffic arrives on phones over cellular connections from Instagram, TikTok, or Meta ads. Downloading, unpacking, and running 423 kB+ of extra code competes directly with your hero images, variant pickers, and Add to Cart button—and even small mobile delays cost conversions you already paid ad dollars to bring in.
-- **No external server wait or button flicker**: Because Kiwi waits for an external `/getSizingChart` response after the page loads, the size chart button and data depend on a third-party round-trip. FitGrid serves your charts directly from Shopify with zero external API calls, so modals open instantly with no layout shift.
-- **Instant, private recommendations**: FitGrid's Size Recommender runs inside the shopper's own browser (`fitgrid-rec.js`, 4.2 kB). Shoppers get instant fit matches with zero loading spinner, and no personal body measurements are ever sent to or stored on external servers—making privacy compliance (such as EU/UK GDPR) far simpler.
+- **Smoother shopping on mobile networks**: Most apparel shoppers visit on phones over cellular data. Loading and running 423 kB+ of extra plugin code slows the page down right when shoppers are trying to swipe product photos, pick a size, and tap Add to Cart—and slow mobile pages cause buyers to leave early.
+- **No waiting or button jumping**: Kiwi has to call its own server after the page opens before your chart data arrives. FitGrid loads your charts directly from Shopify with no outside server wait, so the size chart button stays steady and opens right away.
+- **Instant, private size recommendations**: FitGrid calculates size matches right inside the shopper's browser. Results show up instantly with no loading spinner, and personal body measurements never leave the shopper's phone or laptop—making EU/UK GDPR privacy compliance much simpler.
 
 <ProofFigure
   src="/images/blog/kiwi-devtools-network.jpg"
@@ -184,10 +185,10 @@ On Kiwi's dress demo, searching the page HTML (`Ctrl+U`) for `Bust` returned **`
 // Chart rows load afterward via GET /getSizingChart (2.0 kB)
 ```
 
-Human shoppers on Chrome still see the Kiwi chart once the widget finishes loading. **Why HTML visibility matters for real sales:**
+Human shoppers on Chrome still see the Kiwi chart once the widget finishes loading. **Why plain HTML matters for real search & AI traffic:**
 
-- **AI shopping assistants can actually verify your fit**: Shoppers increasingly paste Shopify product links into ChatGPT, Perplexity, or Google AI Mode to ask *"Does size XXL fit a 120 cm chest?"* When an AI fetcher reads raw page HTML and finds zero measurements, it either tells the buyer the store does not list sizing—or recommends a competitor whose measurements are readable in HTML.
-- **Stronger Google indexing & accessibility**: A standard semantic `<table>` (with proper `<th scope="row">` headers) gives Google clean structured context on product pages and works smoothly with screen readers for accessible shopping (WCAG/ADA).
+- **AI shopping tools can actually confirm your fit**: More shoppers now paste product links into ChatGPT, Perplexity, or Google AI Mode to ask *"Does size XXL fit a 120 cm chest?"* When an AI tool checks your page and finds no measurements in the page text, it either tells the shopper no sizing is listed—or points them to a competitor whose chart it can read.
+- **Better for Google search & accessibility**: Standard HTML tables are easy for Google to read on product pages and work smoothly with screen readers for shoppers who rely on accessibility tools (WCAG/ADA).
 
 If you only sell one or two static items and want a zero-script HTML table right now, build one with our free [Shopify HTML Size Chart Generator](/tools/shopify-size-chart-generator).
 
@@ -207,10 +208,10 @@ If you only sell one or two static items and want a zero-script HTML table right
   ]}
   fitgridTitle="Switch to FitGrid if..."
   fitgridPoints={[
-    "You want faster, zero-flicker mobile product pages with a tiny 3-file footprint, native HTML tables, and a thumb-friendly mobile bottom-sheet modal.",
+    "You want faster mobile product pages that open smoothly (3 tiny files, plain HTML tables, and a thumb-friendly slide-up sheet on phones).",
     "Your store sees Black Friday spikes, product drops, or steady growth and you want flat $7.99/mo or $14.99/mo billing with zero order fees.",
     "You want shopper height, weight, and body measurements calculated inside their browser so no personal data leaves their device.",
-    "You manage multi-brand catalogs and want combined AND/OR rules (like Vendor + Product Type), a Rule Checker debugger, and an uncovered-product CSV audit."
+    "You manage multi-brand catalogs and want combined AND/OR rules (like Vendor + Product Type), a Rule Checker to test which chart matches each product, and a storewide scan that exports uncovered products to CSV."
   ]}
 />
 
