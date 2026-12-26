@@ -1,0 +1,197 @@
+---
+title: "Kiwi Size Chart Alternative for Lightweight Shopify Stores (2026)"
+description: "First-hand Chrome DevTools comparison of Kiwi Size Chart vs. FitGrid on Shopify: 127.6 kB core bundle vs. 11.3 kB, raw HTML vs. XHR rendering, pricing without order fees, and step-by-step migration."
+category: "comparison"
+datePublished: 2026-12-27
+dateModified: 2026-12-27
+tags: ["Shopify", "Kiwi Size Chart", "Size Chart", "Performance", "Comparison"]
+draft: false
+ogImage: "/images/blog/kiwi-devtools-network.jpg"
+disclosure: "Full disclosure: we are the independent developer team behind FitGrid (taoships.com). Every Kiwi figure below comes from Kiwi's public Shopify App Store listing (verified December 26, 2026) and an incognito Chrome DevTools capture of Kiwi's official demo store (verified December 27, 2026) so you can reproduce every number yourself."
+methodology:
+  verifiedDate: 2026-12-27
+  theme: "Shopify Dawn (clean OS 2.0 dev store for FitGrid) and Kiwi's official public demo store"
+  sources: "Shopify App Store public pricing and ratings (2026-12-26), Chrome DevTools Network tab with Disable cache enabled (app-owned JS/CSS only, excluding merchant images and theme scripts), and Ctrl+U raw HTML inspection (2026-12-27)."
+faqs:
+  - question: "How much lighter is FitGrid than Kiwi Size Chart on a Shopify product page?"
+    answer: "On a clean single load, Kiwi's core storefront bundle (SizingPlugin.prod.js plus kiwiSizingPlugin.prod.css) transfers 127.6 kB (423.4 kB unpacked), or roughly 134 kB once shop CSS, the getSizingChart XHR request, and translations load. FitGrid transfers 11.3 kB total across 3 files (31.2 kB unpacked) with zero external API calls."
+  - question: "Why didn't you compare full-page Google PageSpeed scores between the two stores?"
+    answer: "Kiwi's public demo store and our Dawn dev store run different themes, hero images, and third-party scripts. Comparing full-page PageSpeed totals across two different stores would measure theme differences instead of the apps themselves, so we isolated app-owned network assets only."
+  - question: "Does FitGrid charge extra when my monthly Shopify order volume grows?"
+    answer: "No. FitGrid uses flat monthly or annual pricing ($0 Free, $7.99/mo or $79/yr Growth, $14.99/mo or $149/yr Pro) with a 7-day free trial on paid plans and zero order-volume or usage fees. Kiwi's Plus ($14.99/mo) and Ultimate ($26.99/mo) plans add order-volume fees."
+  - question: "Can I move my existing Kiwi tables into FitGrid automatically?"
+    answer: "You can paste Kiwi table JSON or HTML directly into Size Charts > Import Table on FitGrid's Free plan. FitGrid imports one table at a time and cleans inline styles automatically, though you will still set the Base Unit to inches if needed and recreate your chart title, measurement diagrams, targeting rules, and recommender settings."
+  - question: "Can AI shopping assistants read Kiwi size charts from raw page HTML?"
+    answer: "On Kiwi's official dress demo, searching the raw HTML source (Ctrl+U) for Bust returned 0/0 because Kiwi fetches chart rows via a client-side getSizingChart XHR call after the page loads. FitGrid outputs a semantic HTML table directly in the initial page response from Shopify Metaobjects."
+howToSteps:
+  - name: "Copy one table from Kiwi"
+    text: "Copy a single chart's Kiwi JSON (tables, headers/rows, 2D arrays, or data-kiwi-tables) or HTML table markup, or prepare a CSV/Excel export, shared Google Sheet URL, or screenshot."
+  - name: "Open Size Charts > Import Table in FitGrid"
+    text: "In Shopify Admin, open FitGrid (even on the Free plan) and go to Size Charts > Import Table. Select Webpage Table Code (HTML / JSON) and paste your table code into the text box, or use Excel / CSV / Paste, Google Sheets Link, or AI Image Import."
+  - name: "Check the cleaned table preview"
+    text: "Verify the parsed columns and rows. FitGrid strips script, style, iframe, and inline CSS markup, expands colspan/rowspan up to 20, normalizes fractions and European decimal commas, and marks convertible length columns automatically."
+  - name: "Verify Base Unit for inch-based charts"
+    text: "Code, CSV, and Google Sheets imports default to cm as the Base Unit. If your original Kiwi chart uses inches, switch Base Unit to Inches (in) in Basic Settings before saving (only AI Image Import detects cm or in automatically)."
+  - name: "Re-add diagrams, rules, and recommender settings"
+    text: "Because table imports bring over tabular measurements only, enter your chart title, upload any measurement diagrams or footnotes, assign product targeting rules, and configure the Size Recommender if needed. Repeat one table per import for additional charts."
+showAppCta: true
+ctaTitle: "See how FitGrid handles native Shopify OS 2.0 size charts"
+ctaDescription: "Explore FitGrid's 11.3 kB storefront footprint, native Metaobject HTML tables, in-browser size recommender, and flat-rate plans before you commit to a switch."
+---
+
+## What is the main difference between Kiwi Size Chart and FitGrid?
+
+<p class="answer-first">
+  Kiwi Size Chart is a mature, feature-rich sizing suite that loads a 127.6 kB core client bundle (423.4 kB unpacked) via external API fetches and adds order-volume fees on its Plus and Ultimate plans. FitGrid is a lighter Shopify OS 2.0 alternative that loads 11.3 kB total (31.2 kB unpacked), renders native HTML tables from Shopify Metaobjects, and keeps flat pricing at every order tier.
+</p>
+
+If you run a Shopify apparel store on Dawn or another Online Store 2.0 theme, two frustrations usually push merchants to look for a Kiwi Size Chart alternative: frontend script weight on mobile product pages and billing that climbs alongside store orders on recommender tiers. Both apps solve the same core problem (helping shoppers pick the right size), yet they sit on completely different architectures.
+
+Kiwi runs an external SaaS widget that boots on the storefront and requests your chart data over the network. FitGrid stores chart data inside Shopify Metaobjects so Liquid renders the HTML table in the initial document response, leaving only three small asset files for the modal, unit switcher, and client-side recommender.
+
+## 2026 side-by-side comparison (verified December 2026)
+
+<p class="answer-first">
+  On a fair single-load basis (counting only app-owned code and excluding merchant images), Kiwi transfers roughly 11x more core code than FitGrid and unpacks more than 13x as much JavaScript and CSS. Kiwi has a longer review track record and a 3-chart free cap, while FitGrid removes watermarks on Free and removes order-volume surcharges on paid tiers.
+</p>
+
+| Dimension | Kiwi Size Chart &amp; Recommender | FitGrid Size Chart, Size Guide |
+| :--- | :--- | :--- |
+| **App Store rating &amp; status** | 4.7 (1,259 reviews), Built for Shopify | New solo-developer app (pending Shopify App Store review) |
+| **Free plan** | 3 charts, Kiwi watermark, no recommender | 2 active charts, 2 tabs/chart, 3 AI image imports/mo, zero watermark |
+| **Paid plans** | Premium $7.99/mo (10 charts, flat); Plus $14.99/mo (20 charts + 10 recommenders, + order-volume fees); Ultimate $26.99/mo (unlimited, + order-volume fees) | Growth $7.99/mo ($79/yr, 15 charts, basic exact-measurement recommender, AND/OR rules); Pro $14.99/mo ($149/yr, unlimited charts, full height/weight + measurements recommender, audit &amp; analytics) |
+| **Paid trial &amp; usage fees** | Order-volume fees apply on Plus and Ultimate | 7-day free trial on paid plans; flat-rate forever, zero order or usage fees |
+| **App-owned requests (clean load)** | 1 core JS + 1 core CSS + shop CSS + `getSizingChart` XHR + `translation.json` | 3 total (`fitgrid.css`, `fitgrid.js`, `fitgrid-rec.js`), 0 external API calls |
+| **App JS + CSS transferred** | 127.6 kB core (~134 kB with shop CSS, XHR, and i18n)* | 11.3 kB total |
+| **App JS + CSS unpacked** | 423.4 kB core (`363.3 kB` JS + `60.1 kB` CSS)* | 31.2 kB total |
+| **Raw HTML (`Ctrl+U`) readability** | No (`0/0` for `Bust`; fetched via `getSizingChart` XHR) | Yes (native semantic `<table>` rendered from Shopify Metaobjects) |
+| **Recommender privacy** | Runs inside Kiwi widget / API stack | 100% in-browser calculation (zero shopper PII leaves the device) |
+| **Theme code residue** | Supports OS 2.0; older installs may have legacy snippets | Zero theme Liquid edits (100% OS 2.0 App Block &amp; App Embed) |
+
+*\*Note on Kiwi's official demo screenshot below: Kiwi's demo page currently triggers 21 requests (`649 kB` transferred / `1,456 kB` resources) because the demo injects three copies of `SizingPlugin.prod.js` (`v=319`, `v=318`, `v=342`) plus two merchant guide PNGs (`270 kB`). To keep this comparison fair, the table above counts only a single clean load of Kiwi's core bundle and excludes merchant-uploaded images for both apps.*
+
+## How we measured storefront payload (and why we skipped PageSpeed totals)
+
+<p class="answer-first">
+  We measured app-owned network payloads in an incognito Chrome window with Disable cache enabled on December 27, 2026: FitGrid on a clean Dawn dev store and Kiwi on its official public demo store. We intentionally skipped cross-store PageSpeed scores because comparing two different themes and image sets does not isolate app overhead.
+</p>
+
+You can reproduce both captures in about two minutes:
+
+1. Open the product page in an incognito Chrome window and press `F12` to open the **Network** tab.
+2. Check **Disable cache**, select **All**, and reload with `Ctrl+R`.
+3. Filter by `kiwisizing` on Kiwi's official demo (`kiwi-size-chart-demo.myshopify.com/products/dress?variant=43100076146858`) or `-domain:fitgrid-dev-store.myshopify.com fitgrid` on FitGrid's Dawn dev store (`fitgrid-dev-store.myshopify.com/products/ocean-blue-shirt`).
+4. Press `Ctrl+U` (**View Page Source**) and search for a measurement header from the visible chart (such as `Bust` or `XXL`) to check whether static crawlers can see the table without executing JavaScript.
+
+### Kiwi official demo capture (December 27, 2026)
+
+On Kiwi's dress demo page, a single copy of `app.kiwisizing.com/.../SizingPlugin.prod.js` weighs **117 kB** gzipped (`116,865 B`) and unpacks to **363.3 kB** (`363,315 B`) of JavaScript for the browser to parse. Pairing it with one copy of `cdn.static.kiwisizing.com/kiwiSizingPlugin.prod.css` (**10.7 kB** brotli / `10,691 B`, displayed as `10.6 kB` in DevTools, unpacking to **60.1 kB**) puts Kiwi's core code at **127.6 kB transferred** and **423.4 kB unpacked**. Adding the shop stylesheet (`3.1 kB`), the `getSizingChart` XHR payload (`2.0 kB`), and `translation.json` (`1.6 kB`) brings a normal single load to roughly **134 kB transferred**.
+
+![Chrome DevTools Network capture for Kiwi Size Chart official demo store filtered by kiwisizing](/images/blog/kiwi-devtools-network.jpg)
+
+As the bottom bar in the screenshot shows, the raw demo page totals `21 requests | 649 kB transferred | 1,456 kB resources`. That higher total happens because the demo store fires three separate script versions (`v=319`, `v=318`, and `v=342` at 117 kB each, or `3 x 363.3 kB` unpacked) alongside two merchant-uploaded measurement PNGs (`109 kB` + `161 kB` = `270 kB`), SVG icons, and logging calls. Stripping out the duplicate demo loads and merchant images reconciles cleanly (`3 x 363.3 + 60.1 + 270 + ~36 misc = 1,456 kB`) and gives Kiwi credit for its actual single-load footprint: **127.6 kB core / ~134 kB with API and shop assets**.
+
+### FitGrid Dawn dev store capture (December 27, 2026)
+
+On a clean Shopify Dawn product page with the Size Recommender enabled, FitGrid loads exactly three static files: `fitgrid.css` (`3.7 kB`), `fitgrid.js` (`3.3 kB`), and `fitgrid-rec.js` (`4.2 kB`). The DevTools footer reads **`3 requests | 11.3 kB transferred | 31.2 kB resources`**, with zero external XHR fetches or tracking pings.
+
+![Chrome DevTools Network capture for FitGrid on a clean Shopify Dawn dev store showing 3 requests and 11.3 kB transferred](/images/blog/fitgrid-devtools-network.jpg)
+
+Because the measurement table is already inside the page HTML from Shopify Metaobjects, clicking the size guide button opens immediately without waiting for a third-party server round-trip.
+
+## Why raw HTML size tables matter for SEO and AI shopping search
+
+<p class="answer-first">
+  Basic search crawlers and real-time AI shopping assistants often inspect raw HTML without running heavy third-party widgets. In our December 27, 2026 view-source test, FitGrid served a semantic HTML table directly in the page response, while Kiwi's official dress demo had zero Bust measurements in the raw source.
+</p>
+
+When we opened `Ctrl+U` (**View Page Source**) on FitGrid's Dawn product page, the size table markup sat directly inside the server-rendered HTML with accessible row headers (`scope="row"`):
+
+```html
+<!-- FitGrid: rendered directly in initial Shopify page HTML from Metaobjects -->
+<tr>
+  <th scope="row">XXL</th>
+  <td>117-122</td>
+  <!-- remaining measurement cells for this row -->
+</tr>
+```
+
+Running the same `Ctrl+U` check on Kiwi's dress demo and searching for `Bust` returned **`0/0`**. The chart rows do not exist in the initial HTML document; the browser fetches them afterward from Kiwi's API:
+
+```text
+// Kiwi official demo (Ctrl+U view-source):
+// Ctrl+F "Bust" -> 0/0 matches in raw HTML source
+// Measurements arrive post-load via client-side XHR:
+GET /getSizingChart?shop=kiwi-size-chart-demo.myshopify.com&... (200, 2.0 kB fetch)
+```
+
+For shoppers browsing in Chrome, both tables eventually display on screen. The gap shows up when an AI shopping agent or lightweight crawler fetches your product URL to answer a buyer's question like "What is the chest measurement on size XXL for this shirt?" Native HTML tables are readable on the first HTTP response; XHR-only widgets require full JavaScript execution and API resolution before a single row exists in the DOM.
+
+If you only run one or two static products and want to test native HTML tables before installing any app, you can generate clean, zero-JS markup with our free [Shopify HTML Size Chart Generator](/tools/shopify-size-chart-generator).
+
+## How pricing scales as your store grows
+
+<p class="answer-first">
+  At low order volumes, Kiwi's Premium ($7.99/mo) and FitGrid's Growth ($7.99/mo) cost the same, though FitGrid includes 15 charts and an exact-measurement recommender where Kiwi Premium caps at 10 charts with no recommender. Once you add Kiwi's recommender on Plus ($14.99/mo) or Ultimate ($26.99/mo), Kiwi introduces order-volume fees while FitGrid stays flat.
+</p>
+
+Here is how the plan tiers line up based on December 26, 2026 Shopify App Store listings:
+
+- On **Free**, Kiwi gives you 3 charts but adds a Kiwi watermark and excludes the recommender. FitGrid caps Free at 2 active charts (2 tabs per chart), leaves off all watermarks, and includes 3 AI image imports per month.
+- On the **$7.99/mo** tier, Kiwi Premium covers 10 charts with flat billing and no recommender. FitGrid Growth ($7.99/mo, or $79/yr) covers 15 charts, combined AND/OR targeting rules, the Rule Checker, and the Basic Size Recommender (exact body measurements).
+- On the **$14.99/mo** tier, Kiwi Plus covers 20 charts and 10 recommenders, plus monthly order-volume surcharges. FitGrid Pro ($14.99/mo, or $149/yr) unlocks unlimited charts, the Full Size Recommender (height and weight plus exact measurements), storewide coverage audits, and 30-day anonymous analytics with no order fees.
+
+If you are weighing whether a size recommender pays for itself in reduced exchanges, plug your store's average order value and return rate into our free [Apparel Return Cost Calculator](/tools/apparel-return-cost-calculator) to estimate what each prevented size return is worth.
+
+## When you should choose Kiwi Size Chart instead of FitGrid
+
+<p class="answer-first">
+  Stay with Kiwi Size Chart if you want an established Built for Shopify app with over 1,200 public reviews, need advanced custom recommender formulas today, or want 3 free charts and do not mind a storefront watermark.
+</p>
+
+Migrating apps takes merchant time, and Kiwi is still the stronger fit in several real cases:
+
+- You prefer proven third-party social proof. Kiwi holds a 4.7 rating across 1,259 Shopify App Store reviews and carries the Built for Shopify badge. FitGrid is a new independent app currently going through Shopify review and does not yet have a large review history.
+- You rely on Kiwi's mature custom recommender configurations or intricate multi-region chart layouts that are already working smoothly for your catalog.
+- You only need 3 simple size tables on a $0 budget and the Kiwi branding badge on the modal does not bother you.
+- Your store processes modest monthly order volume, so Kiwi's order-based fee tiers have little effect on your monthly bill.
+
+If you are also comparing other Built for Shopify apps with large review counts, see our separate hands-on test in [MP Size Chart Alternative for Lightweight Shopify Stores](/blog/mp-size-chart-alternative).
+
+## When FitGrid is the better fit
+
+<p class="answer-first">
+  Choose FitGrid if you run an OS 2.0 theme like Dawn and want an 11.3 kB storefront footprint, static HTML tables for AI and search crawlers, zero shopper PII leaving the browser, and flat pricing that never rises with order volume.
+</p>
+
+FitGrid fits lean apparel brands that want fast mobile product pages and predictable monthly billing:
+
+- You want to cut app script payload from 127.6 kB+ (423.4 kB unpacked) down to 11.3 kB (31.2 kB unpacked) with zero external API calls on product page load.
+- You scale seasonally (BFCM, product drops, or high-volume basics) and want a flat $7.99/mo or $14.99/mo bill with a 7-day free trial and zero order-volume surcharges.
+- You want shopper body measurements and height/weight inputs calculated strictly inside the visitor's browser so no personal data goes to third-party servers.
+- You manage multi-brand or multi-category catalogs and want nested AND/OR matching rules (such as `Product Type is Shirts AND Vendor is Northway`) plus an uncovered-product audit.
+
+![FitGrid storefront HTML size chart modal with automatic cm and in toggle](/images/apps/fitgrid/size-chart.png)
+
+You can inspect the full feature breakdown, pricing tiers, and privacy architecture on the [FitGrid app overview page](/apps/fitgrid).
+
+## How to migrate your tables from Kiwi to FitGrid (honest steps and limits)
+
+<p class="answer-first">
+  FitGrid includes a Kiwi-compatible paste importer on its Free plan under Size Charts > Import Table. It imports one table at a time, strips messy HTML and inline styles automatically, and leaves chart titles, diagrams, targeting rules, and recommender logic for you to set up cleanly inside FitGrid.
+</p>
+
+Before you start, keep four practical boundaries in mind so there are no surprises during a catalog move:
+
+- The parser imports one table at a time and extracts the first valid table from what you paste. If you maintain 12 charts in Kiwi, you import them one chart (or tab) at a time.
+- Webpage Table Code (HTML / JSON) uses a paste-only text box, with no JSON or HTML file upload button. File uploads (`.xlsx` multi-sheet up to 4 MB, `.csv`, `.tsv`, `.txt`) sit under Excel / CSV / Paste.
+- Code, CSV, and Google Sheets imports default to `cm` as the Base Unit. If your Kiwi source chart is in inches, switch Base Unit to `Inches (in)` in Basic Settings. Only AI Image Import detects `cm` vs. `in` automatically from a screenshot.
+- Chart titles, measurement guide illustrations or footnotes, product matching rules, recommender settings, and legacy inline CSS do not transfer automatically.
+
+### Step-by-step migration workflow
+
+1. Copy one chart from Kiwi in Kiwi JSON format (`tables`, `{ headers, rows }`, 2D arrays, or `data-kiwi-tables`) or standard HTML `<table>` markup. You can also export a CSV/Excel file, copy a public or shared Google Sheets URL (one-time fetch, not live sync), or take a clean screenshot for AI Image Import.
+2. Open **Size Charts > Import Table** in FitGrid (available on the Free plan), choose **Webpage Table Code (HTML / JSON)**, and paste your table code into the text box.
+3. Review the auto-cleaned preview. FitGrid strips `<script>`, `<style>`, `<iframe>`, and inline styles, drops banner or footer rows, expands `colspan` and `rowspan` (up to 20), normalizes mixed fractions (`37 1/2`, `38½`) and European decimal commas (`96,5`), transposes horizontal tables automatically, and selects convertible measurement columns while skipping `Size`, `US`, `UK`, `EU`, `Age`, `Weight`, `kg`, `lbs`, and `mm`.
+4. Confirm the Base Unit in Basic Settings. If your source numbers are in inches, toggle Base Unit from `cm` to `Inches (in)` so the storefront unit converter calculates accurately.
+5. Enter your chart title, add any measurement diagrams or footnotes, set your product matching rules, and turn on the Size Recommender if your plan includes it. Once your charts are ready, disable Kiwi's theme embed and place FitGrid's OS 2.0 App Block in the Shopify Theme Editor.
