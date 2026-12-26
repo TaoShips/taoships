@@ -6,7 +6,7 @@ datePublished: 2026-12-27
 dateModified: 2026-12-27
 tags: ["Shopify", "Kiwi Size Chart", "Size Chart", "Performance", "Comparison"]
 draft: false
-ogImage: "/images/blog/kiwi-devtools-network.jpg"
+ogImage: "/images/apps/fitgrid/feature-media.png"
 disclosure: "We are the independent developer team behind FitGrid (taoships.com). Every Kiwi price, rating, and storefront measurement on this page comes from Kiwi's public Shopify App Store listing (Dec 26, 2026) and a Chrome DevTools capture of Kiwi's official demo store (Dec 27, 2026)."
 methodology:
   verifiedDate: 2026-12-27
@@ -102,10 +102,10 @@ The trade-off usually shows up during busy sales (like Black Friday or new produ
 | **Track record** | 4.7 (1,259 reviews), Built for Shopify | New solo-developer app (in Shopify review) |
 | **Free plan** | 3 charts, Kiwi watermark, no recommender | 2 active charts, 2 tabs/chart, 3 AI image imports/mo, no watermark |
 | **Paid plans** | Premium $7.99/mo (10 charts, flat); Plus $14.99/mo (20 charts + 10 recommenders, + order fees); Ultimate $26.99/mo (unlimited, + order fees) | Growth $7.99/mo ($79/yr, 15 charts, exact-measurement recommender, AND/OR rules); Pro $14.99/mo ($149/yr, unlimited charts, height/weight + measurements recommender, audit &amp; analytics) |
-| **Free trial &amp; extra fees** | Order-volume fees on Plus and Ultimate | 7-day free trial on paid plans; flat-rate forever |
+| **Free trial &amp; extra fees** | 14-day free trial on paid plans; order-volume fees on Plus and Ultimate | 7-day free trial on paid plans; flat-rate forever |
 | **App file weight** | 127.6 kB core (~134 kB w/ shop styles &amp; data); 423.4 kB unpacked* | 11.3 kB total (3 files); 31.2 kB unpacked; no external server calls |
 | **Google &amp; AI readability** | Not in page HTML (`0/0` for `Bust`; fetched after load) | Plain HTML table built directly into the page |
-| **Shopper privacy** | Processed through Kiwi widget | Shopper measurements never leave their browser |
+| **Shopper privacy** | External Kiwi widget + telemetry logs (`/log`); see Kiwi's privacy policy | Shopper measurements never leave their browser |
 | **Clean uninstall** | Theme Editor supported; older installs may leave theme snippets | No theme code edits (clean uninstall via Theme Editor) |
 
 *\*Kiwi's official demo page currently loads three copies of its main script (`v=319`, `v=318`, `v=342`) plus two measurement PNGs (`270 kB`), bringing its raw DevTools footer to `21 requests / 649 kB transferred / 1,456 kB resources`. To keep things fair, the table above counts one clean load only.*
@@ -145,7 +145,7 @@ On desktop Wi-Fi, an extra 400 kB of app files is easy to overlook. On mobile ph
   alt="Chrome DevTools Network capture for FitGrid on a clean Shopify Dawn dev store showing 3 requests and 11.3 kB transferred"
   label="FitGrid on Shopify Dawn · App network requests"
   badge="3 requests · 11.3 kB transferred"
-  caption="With both the size chart and Size Recommender turned on, FitGrid loads fitgrid.css (3.7 kB), fitgrid.js (3.3 kB), and fitgrid-rec.js (4.2 kB), totaling 11.3 kB downloaded and 31.2 kB unpacked with no external server calls."
+  caption="With both the size chart and Size Recommender turned on, FitGrid loads fitgrid.css (3.7 kB), fitgrid.js (3.3 kB), and fitgrid-rec.js (4.2 kB), totaling 11.3 kB downloaded and 31.2 kB unpacked with no external server calls. (The right-hand total in Chrome's footer reflects all page and browser-extension assets in the test window; only the filtered left-hand figure belongs to FitGrid.)"
 />
 
 ## Google and AI shopping visibility
@@ -193,10 +193,10 @@ If you only sell one or two static items and want a zero-script HTML table right
   ]}
   fitgridTitle="Switch to FitGrid if..."
   fitgridPoints={[
-    "You want to cut app weight from 127.6 kB+ (423.4 kB unpacked) down to 11.3 kB (31.2 kB unpacked) with no external server calls.",
+    "You want faster, zero-flicker mobile product pages with a tiny 3-file footprint, native HTML tables, and a thumb-friendly mobile bottom-sheet modal.",
     "Your store sees Black Friday spikes, product drops, or steady growth and you want flat $7.99/mo or $14.99/mo billing with zero order fees.",
     "You want shopper height, weight, and body measurements calculated inside their browser so no personal data leaves their device.",
-    "You manage multi-brand catalogs and want combined AND/OR rules (like Vendor + Product Type) plus an uncovered-product audit."
+    "You manage multi-brand catalogs and want combined AND/OR rules (like Vendor + Product Type), a Rule Checker debugger, and an uncovered-product CSV audit."
   ]}
 />
 
@@ -213,7 +213,7 @@ See the full feature list and privacy details on the [FitGrid overview page](/ap
 ## How to switch without touching your theme
 
 <div class="answer-first">
-  FitGrid includes a Kiwi-compatible paste importer on its Free plan under Size Charts > Import Table, and it never edits your theme code. You import one table at a time, check the cm/in setting for inch charts, and add titles, diagrams, and matching rules cleanly inside FitGrid.
+  FitGrid is currently completing Shopify App Store review. Once installed, you can paste existing Kiwi tables into Size Charts > Import Table on the Free plan without editing theme code—one table at a time, switching Base Unit to inches for inch charts, and adding titles, diagrams, and matching rules cleanly inside FitGrid.
 </div>
 
 Keep four honest boundaries in mind before moving a catalog: FitGrid imports **one table at a time**; **Webpage Table Code (HTML / JSON)** is a paste-only text box (spreadsheet uploads up to 4 MB live under **Excel / CSV / Paste**); code, CSV, and Google Sheets imports default to **`cm`**, so switch **Base Unit** to `Inches (in)` for inch charts (only **AI Image Import** detects `cm`/`in` automatically); and chart titles, measurement diagrams, targeting rules, and recommender logic are set up fresh rather than auto-migrated.
