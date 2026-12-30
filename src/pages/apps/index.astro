@@ -4,6 +4,7 @@ import StudioHubLayout from '@/layouts/StudioHubLayout.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import StatusBadge from '@/components/StatusBadge.astro';
 import { siteConfig } from '@/config/site';
+import { buildShopifyUtmUrl } from '@/lib/analytics';
 import {
   buildBreadcrumbNode,
   buildGraph,
@@ -90,6 +91,10 @@ const schema = buildGraph([
           : undefined;
 
         const hasImageDemo = app.data.demo?.type === 'image';
+        const installHref = buildShopifyUtmUrl(app.data.shopifyUrl, {
+          medium: 'landing',
+          campaign: app.id,
+        });
 
         return (
           <article
@@ -160,13 +165,27 @@ const schema = buildGraph([
                     </p>
                   )}
                   <div class="flex flex-wrap items-center justify-between gap-4">
-                    <a
-                      href={`/apps/${app.id}`}
-                      class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-                    >
-                      <span>Overview</span>
-                      <span aria-hidden="true">&rarr;</span>
-                    </a>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                      <a
+                        href={`/apps/${app.id}`}
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                      >
+                        <span>Overview</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </a>
+                      {installHref && (
+                        <a
+                          href={installHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-track-cta-install="/apps"
+                          class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+                        >
+                          <span>Install on Shopify</span>
+                          <span aria-hidden="true">&nearr;</span>
+                        </a>
+                      )}
+                    </div>
                     <div class="flex items-center gap-4 font-mono text-xs text-[var(--text-muted)]">
                       <a
                         href={`/apps/${app.id}/support`}

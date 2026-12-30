@@ -327,14 +327,30 @@ const hasBody = Boolean(Astro.slots.has('default'));
     {
       data.plans.length > 0 && (
         <section id="pricing" class="mt-20 scroll-mt-24">
-          <div class="max-w-2xl">
-            <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
-              Simple flat-rate pricing
-            </h2>
-            <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
-              Billed securely through Shopify Managed Pricing&mdash;never scaled by your
-              store&rsquo;s order volume or traffic.
-            </p>
+          <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div class="max-w-2xl">
+              <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+                Simple flat-rate pricing
+              </h2>
+              <p class="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+                Billed securely through Shopify Managed Pricing&mdash;never scaled by your
+                store&rsquo;s order volume or traffic.
+              </p>
+            </div>
+            {
+              hasShopifyUrl && (
+                <a
+                  href={installHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-track-cta-install={`/apps/${slug}`}
+                  class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                >
+                  <span>Install on Shopify</span>
+                  <span aria-hidden="true">&nearr;</span>
+                </a>
+              )
+            }
           </div>
           <div class="mt-6 grid gap-5 md:grid-cols-3">
             {data.plans.map((plan) => (

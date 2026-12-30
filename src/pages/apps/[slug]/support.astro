@@ -2,6 +2,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import EditorialProseLayout from '@/layouts/EditorialProseLayout.astro';
 import { siteConfig } from '@/config/site';
+import { buildShopifyUtmUrl } from '@/lib/analytics';
 import {
   buildBreadcrumbNode,
   buildFaqPageNode,
@@ -29,6 +30,10 @@ const pageUrl = `/apps/${slug}/support`;
 const supportEmail = data.support.email ?? siteConfig.supportEmail;
 const setupSteps = data.support.setupSteps;
 const faqs = data.support.faqs;
+const installHref = buildShopifyUtmUrl(data.shopifyUrl, {
+  medium: 'landing',
+  campaign: slug,
+});
 
 const headings = [
   { depth: 2, slug: 'contact', text: 'Contact support' },
@@ -133,6 +138,20 @@ const schema = buildGraph(nodes);
 
   <h2 id="related-links">Related links</h2>
   <ul>
+    {
+      installHref && (
+        <li>
+          <a
+            href={installHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-track-cta-install={pageUrl}
+          >
+            Install {data.shortName} on Shopify App Store &nearr;
+          </a>
+        </li>
+      )
+    }
     <li>
       <a href={appUrl}>{data.name} overview</a>
     </li>
