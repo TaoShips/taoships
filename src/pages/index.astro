@@ -1,11 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
 import StudioHubLayout from '@/layouts/StudioHubLayout.astro';
 import WorkShowcaseCarousel from '@/components/WorkShowcaseCarousel.astro';
 import NewsletterForm from '@/components/NewsletterForm.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { siteConfig, socialLinkItems } from '@/config/site';
 import { tools } from '@/data/tools';
+import { formatDateDisplay, formatDateIso } from '@/lib/dates';
 import {
   buildGraph,
   buildOrganizationNode,
@@ -22,41 +23,23 @@ const featuredApps = apps
   .sort((a, b) => a.data.featuredOrder - b.data.featuredOrder);
 const showcaseItems = featuredApps.length > 0 ? featuredApps : apps.slice(0, 1);
 
-const allPublishedPosts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
-  (a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime(),
-);
-const blogCount = allPublishedPosts.length;
+const latestPosts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime())
+  .slice(0, 4);
+
+const categoryLabelMap: Record<CollectionEntry<'blog'>['data']['category'], string> = {
+  comparison: 'Comparison',
+  benchmark: 'Benchmark',
+  guide: 'Merchant Guide',
+  story: 'Build Note',
+};
+
+const showToolsSection = siteConfig.features.showTools && tools.length > 0;
+const showBlogSection = siteConfig.features.showBlog && latestPosts.length > 0;
 const showNewsletterSection =
   siteConfig.features.showNewsletter &&
   siteConfig.newsletter.enabled &&
   siteConfig.newsletter.actionUrl.trim().length > 0;
-
-const sections = [
-  {
-    key: 'apps',
-    label: 'Apps',
-    href: '/apps',
-    meta: apps.length === 1 ? '1 live' : `${apps.length} apps`,
-    cta: 'View apps',
-    description: 'Focused software products built and maintained directly.',
-  },
-  {
-    key: 'tools',
-    label: 'Tools',
-    href: '/tools',
-    meta: tools.length > 0 ? `${tools.length} free` : 'Coming soon',
-    cta: 'Try free tools',
-    description: 'Free, no-login browser utilities for everyday workflows.',
-  },
-  {
-    key: 'blog',
-    label: 'Blog',
-    href: '/blog',
-    meta: blogCount > 0 ? `${blogCount} posts` : 'Coming soon',
-    cta: 'Read guides',
-    description: 'Practical notes on building, shipping, and product trade-offs.',
-  },
-];
 
 const schema = buildGraph([
   buildWebsiteNode(),
@@ -140,53 +123,118 @@ const schema = buildGraph([
     </div>
   </section>
 
-  <!-- Explore Site Directory -->
-  <section class="mt-14 sm:mt-16">
-    <div class="border-b border-[var(--border)] pb-3.5">
-      <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
-        Explore taoships.com
-      </h2>
-    </div>
-
-    <div class="mt-5 grid gap-4 sm:grid-cols-3">
-      {
-        sections.map((section) => (
+  <!-- Free Tools -->
+  {
+    showToolsSection && (
+      <section class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-3.5">
+          <div>
+            <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
+              Free Tools
+            </h2>
+            <p class="mt-0.5 text-sm text-[var(--text-muted)]">
+              No-login browser utilities for Shopify merchants.
+            </p>
+          </div>
           <a
-            href={section.href}
-            class="card-surface group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent)] sm:p-6"
+            href="/tools"
+            class="shrink-0 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
           >
-            <div>
-              <div class="flex items-center justify-between gap-3">
-                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] text-[var(--text)] transition-colors group-hover:border-[var(--accent)]/40 group-hover:text-[var(--accent)]">
-                  <SocialIcon name={section.key} class="h-4 w-4" />
-                </span>
-                <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                  {section.meta}
+            All tools &rarr;
+          </a>
+        </div>
+
+        <div class="mt-5 grid gap-4 sm:grid-cols-2">
+          {tools.map((tool) => (
+            <a
+              href={`/tools/${tool.slug}`}
+              class="card-surface group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent)] sm:p-6"
+            >
+              <div>
+                <div class="flex items-center justify-between gap-3">
+                  <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                    {tool.category}
+                  </p>
+                  <span class="rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[11px] font-medium text-[var(--accent)]">
+                    Free
+                  </span>
+                </div>
+                <h3 class="mt-3 text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                  {tool.name}
+                </h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {tool.description}
+                </p>
+              </div>
+              <div class="mt-5 flex items-center justify-between gap-4 border-t border-[var(--border)] pt-3.5 font-mono text-xs text-[var(--text-muted)]">
+                {tool.highlight && <span>{tool.highlight}</span>}
+                <span class="ml-auto shrink-0 transition-colors group-hover:text-[var(--accent)]">
+                  Open tool &rarr;
                 </span>
               </div>
-              <h3 class="mt-4 text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
-                {section.label}
-              </h3>
-              <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
-                {section.description}
-              </p>
-            </div>
-            <div class="mt-5 flex items-center justify-between border-t border-[var(--border)] pt-3.5 font-mono text-xs text-[var(--text-muted)]">
-              <span class="transition-colors group-hover:text-[var(--accent)]">
-                {section.cta}
-              </span>
-              <span
-                aria-hidden="true"
-                class="transition-transform group-hover:translate-x-0.5 group-hover:text-[var(--accent)]"
-              >
-                &rarr;
-              </span>
-            </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+
+  <!-- Latest Guides & Benchmarks -->
+  {
+    showBlogSection && (
+      <section class="mt-14 sm:mt-16">
+        <div class="flex items-baseline justify-between gap-4 border-b border-[var(--border)] pb-3.5">
+          <div>
+            <h2 class="text-lg font-semibold tracking-tight text-[var(--text)]">
+              Latest Guides &amp; Benchmarks
+            </h2>
+            <p class="mt-0.5 text-sm text-[var(--text-muted)]">
+              First-hand Shopify storefront speed tests and transparent app comparisons.
+            </p>
+          </div>
+          <a
+            href="/blog"
+            class="shrink-0 font-mono text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--accent)]"
+          >
+            All posts &rarr;
           </a>
-        ))
-      }
-    </div>
-  </section>
+        </div>
+
+        <div class="card-surface mt-5 divide-y divide-[var(--border)] overflow-hidden">
+          {latestPosts.map((post) => {
+            const displayDate = post.data.dateModified ?? post.data.datePublished;
+            const isUpdated =
+              post.data.dateModified !== undefined &&
+              formatDateIso(post.data.dateModified) !==
+                formatDateIso(post.data.datePublished);
+
+            return (
+              <a
+                href={`/blog/${post.id}`}
+                class="group block p-5 transition-colors hover:bg-[var(--surface-subtle)]/60 sm:p-6"
+              >
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs text-[var(--text-muted)]">
+                  <span class="rounded-full border border-[var(--border)] bg-[var(--surface-subtle)] px-2 py-0.5 text-[11px] text-[var(--accent)]">
+                    {categoryLabelMap[post.data.category]}
+                  </span>
+                  <time datetime={formatDateIso(displayDate)}>
+                    {isUpdated ? 'Updated ' : ''}
+                    {formatDateDisplay(displayDate)}
+                  </time>
+                </div>
+                <h3 class="mt-2.5 text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)] sm:text-lg">
+                  {post.data.title}
+                </h3>
+                <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                  {post.data.description}
+                </p>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+    )
+  }
 
   <!-- Conditional Newsletter Section (hidden by default) -->
   {
