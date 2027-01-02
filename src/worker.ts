@@ -97,7 +97,22 @@ export default {
     env: WorkerEnv,
     ctx: WorkerExecutionContext,
   ): Promise<Response> {
-    const response = await env.ASSETS.fetch(request);
+    const rawResponse = await env.ASSETS.fetch(request);
+    const url = new URL(request.url);
+    const isStagingHost =
+      url.hostname.endsWith('.workers.dev') ||
+      url.hostname.endsWith('.pages.dev');
+
+    let response = rawResponse;
+    if (isStagingHost) {
+      const headers = new Headers(rawResponse.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      response = new Response(rawResponse.body, {
+        status: rawResponse.status,
+        statusText: rawResponse.statusText,
+        headers,
+      });
+    }
 
     if (!env.CRAWLER_LOGS) {
       return response;
@@ -108,7 +123,6 @@ export default {
       return response;
     }
 
-    const url = new URL(request.url);
     if (STATIC_EXT_RE.test(url.pathname)) {
       return response;
     }

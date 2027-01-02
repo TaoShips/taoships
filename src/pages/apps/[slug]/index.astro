@@ -40,11 +40,16 @@ const schema = buildGraph([
   ]),
   ...(visibleFaqs.length > 0 ? [buildFaqPageNode(visibleFaqs)] : []),
 ]);
+const seoTitle =
+  app.data.category === 'Shopify App' &&
+  !app.data.name.toLowerCase().includes('shopify')
+    ? `${app.data.name} for Shopify`
+    : app.data.name;
 ---
 
 <AppLandingLayout
   app={app}
-  title={`${app.data.name}`}
+  title={seoTitle}
   description={app.data.description}
   canonical={pageUrl}
   ogImage={app.data.ogImage}

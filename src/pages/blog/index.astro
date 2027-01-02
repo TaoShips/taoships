@@ -5,19 +5,41 @@ import Breadcrumbs from '@/components/Breadcrumbs.astro';
 import SocialIcon from '@/components/SocialIcon.astro';
 import { siteConfig } from '@/config/site';
 import { formatDateDisplay, formatDateIso } from '@/lib/dates';
+import {
+  buildBreadcrumbNode,
+  buildGraph,
+  buildWebPageNode,
+} from '@/lib/schema';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
   (a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime(),
 );
 
 const hasPosts = posts.length > 0;
+const pageTitle = `Shopify Guides & Benchmarks — ${siteConfig.name}`;
+const pageDescription = `Hands-on Shopify apparel guides, Dawn theme speed benchmarks, and transparent app comparisons by ${siteConfig.name}.`;
+
+const schema = hasPosts
+  ? buildGraph([
+      buildWebPageNode({
+        name: pageTitle,
+        description: pageDescription,
+        url: '/blog',
+      }),
+      buildBreadcrumbNode([
+        { name: 'Home', url: '/' },
+        { name: 'Blog', url: '/blog' },
+      ]),
+    ])
+  : undefined;
 ---
 
 <StudioHubLayout
-  title={`Shopify Guides & Benchmarks — ${siteConfig.name}`}
-  description={`Hands-on Shopify apparel guides, Dawn theme speed benchmarks, and transparent app comparisons by ${siteConfig.name}.`}
+  title={pageTitle}
+  description={pageDescription}
   canonical="/blog"
   noindex={!hasPosts}
+  schema={schema}
 >
   <Breadcrumbs items={[{ label: 'Home', href: '/' }, { label: 'Blog' }]} />
 

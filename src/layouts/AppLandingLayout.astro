@@ -6,7 +6,8 @@ import MediaFrame from '@/components/MediaFrame.astro';
 import { formatDateDisplay, formatDateIso } from '@/lib/dates';
 import { buildShopifyUtmUrl } from '@/lib/analytics';
 import { siteConfig } from '@/config/site';
-import type { CollectionEntry } from 'astro:content';
+import { tools } from '@/data/tools';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
 export interface Props extends BaseProps {
   app: CollectionEntry<'apps'>;
@@ -36,6 +37,19 @@ const installHref = buildShopifyUtmUrl(data.shopifyUrl, {
 const hasShopifyUrl = installHref.length > 0;
 const hasHighlights = data.highlights.length > 0;
 const hasBody = Boolean(Astro.slots.has('default'));
+
+const relatedTools = tools.filter((tool) => tool.relatedAppSlug === slug);
+const relatedPosts = (
+  await getCollection('blog', ({ data: postData }) => !postData.draft)
+)
+  .filter(
+    (post) =>
+      post.body?.includes(`/apps/${slug}`) ||
+      (slug === 'fitgrid' && post.data.showAppCta),
+  )
+  .sort((a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime())
+  .slice(0, 4);
+const hasRelatedResources = relatedTools.length > 0 || relatedPosts.length > 0;
 ---
 
 <BaseLayout {...baseProps}>
@@ -488,6 +502,64 @@ const hasBody = Boolean(Astro.slots.has('default'));
                   {faq.answer}
                 </div>
               </details>
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    <!-- Related Free Tools & Comparisons -->
+    {
+      hasRelatedResources && (
+        <section aria-label="Related tools and comparisons" class="mt-20">
+          <h2 class="text-2xl font-semibold tracking-tight text-[var(--text)]">
+            Compare &amp; free tools
+          </h2>
+          <p class="mt-2 text-sm text-[var(--text-muted)]">
+            Explore transparent storefront benchmarks and no-login utilities built alongside {data.shortName}.
+          </p>
+          <div class="mt-6 grid gap-4 md:grid-cols-2">
+            {relatedPosts.map((post) => (
+              <a
+                href={`/blog/${post.id}`}
+                class="card-surface group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent)]"
+              >
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                    Comparison Guide
+                  </p>
+                  <h3 class="mt-2 text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                    {post.data.title}
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {post.data.description}
+                  </p>
+                </div>
+                <span class="mt-4 inline-flex font-mono text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
+                  Read comparison &rarr;
+                </span>
+              </a>
+            ))}
+            {relatedTools.map((tool) => (
+              <a
+                href={`/tools/${tool.slug}`}
+                class="card-surface group flex flex-col justify-between p-5 transition-colors hover:border-[var(--accent)]"
+              >
+                <div>
+                  <p class="font-mono text-[11px] uppercase tracking-wider text-[var(--accent)]">
+                    Free Tool &middot; {tool.category}
+                  </p>
+                  <h3 class="mt-2 text-base font-semibold tracking-tight text-[var(--text)] transition-colors group-hover:text-[var(--accent)]">
+                    {tool.name}
+                  </h3>
+                  <p class="mt-1.5 text-sm leading-relaxed text-[var(--text-muted)]">
+                    {tool.description}
+                  </p>
+                </div>
+                <span class="mt-4 inline-flex font-mono text-xs text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent)]">
+                  Open tool &rarr;
+                </span>
+              </a>
             ))}
           </div>
         </section>

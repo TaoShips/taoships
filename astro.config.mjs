@@ -22,6 +22,10 @@ const hasToolPages = hasPublishedFiles(
 export default defineConfig({
   site: 'https://taoships.com',
   output: 'static',
+  trailingSlash: 'never',
+  build: {
+    format: 'file',
+  },
   integrations: [
     mdx(),
     sitemap({

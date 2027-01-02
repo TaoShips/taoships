@@ -5,7 +5,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "html_handling": "auto-trailing-slash",
+    "html_handling": "drop-trailing-slash",
     "not_found_handling": "404-page",
     // Exclude static assets from invoking the Worker (saves free-tier quota
     // and keeps crawler page rankings focused strictly on HTML pages).
