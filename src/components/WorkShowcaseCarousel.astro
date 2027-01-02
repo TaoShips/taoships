@@ -1,6 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
 import StatusBadge from '@/components/StatusBadge.astro';
+import { buildShopifyUtmUrl } from '@/lib/analytics';
 
 export interface Props {
   items: CollectionEntry<'apps'>[];
@@ -36,6 +37,12 @@ const totalFormatted = String(items.length).padStart(2, '0');
           : undefined;
 
         const slideNumber = String(index + 1).padStart(2, '0');
+        const installHref = item.data.shopifyUrl?.trim()
+          ? buildShopifyUtmUrl(item.data.shopifyUrl, {
+              medium: 'landing',
+              campaign: `home-${item.id}`,
+            })
+          : '';
 
         return (
           <article
@@ -151,13 +158,37 @@ const totalFormatted = String(items.length).padStart(2, '0');
               </p>
 
               <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <a
-                  href={`/apps/${item.id}`}
-                  class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
-                >
-                  <span>Explore {item.data.shortName}</span>
-                  <span aria-hidden="true">&rarr;</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                  {installHref ? (
+                    <>
+                      <a
+                        href={installHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-track-cta-install="/"
+                        class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                      >
+                        <span>Install Free</span>
+                        <span aria-hidden="true">&#8599;</span>
+                      </a>
+                      <a
+                        href={`/apps/${item.id}`}
+                        class="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3.5 py-1.5 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--accent)]"
+                      >
+                        <span>Explore {item.data.shortName}</span>
+                        <span aria-hidden="true">&rarr;</span>
+                      </a>
+                    </>
+                  ) : (
+                    <a
+                      href={`/apps/${item.id}`}
+                      class="inline-flex items-center gap-1.5 rounded-lg bg-[var(--accent)] px-3.5 py-1.5 text-sm font-medium text-white transition-colors hover:bg-[var(--accent-hover)]"
+                    >
+                      <span>Explore {item.data.shortName}</span>
+                      <span aria-hidden="true">&rarr;</span>
+                    </a>
+                  )}
+                </div>
                 <div class="flex items-center gap-3.5 font-mono text-xs text-[var(--text-muted)]">
                   <a
                     href={`/apps/${item.id}/support`}

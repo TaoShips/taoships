@@ -46,7 +46,7 @@ const social: SocialLinks = {
   x: 'https://x.com/heytaoships',
   reddit: 'https://www.reddit.com/user/heytaoships',
   instagram: 'https://www.instagram.com/taoships',
-  shopifyPartner: '',
+  shopifyPartner: 'https://apps.shopify.com/partners/easyworld7',
 };
 
 export const siteConfig: SiteConfig = {
