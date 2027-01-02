@@ -229,8 +229,12 @@ const hasRelatedResources = relatedTools.length > 0 || relatedPosts.length > 0;
               <img
                 src={data.demo.src}
                 alt={data.demo.alt ?? `${data.name} preview`}
-                class="block w-full"
+                width={data.demo.width}
+                height={data.demo.height}
+                class="block h-auto w-full"
                 loading="eager"
+                decoding="async"
+                fetchpriority="high"
               />
             )}
             {data.demo.type === 'video' && (
@@ -303,8 +307,11 @@ const hasRelatedResources = relatedTools.length > 0 || relatedPosts.length > 0;
                     <img
                       src={shot.src}
                       alt={shot.alt}
+                      width={shot.width}
+                      height={shot.height}
                       loading="lazy"
-                      class="block w-full"
+                      decoding="async"
+                      class="block h-auto w-full"
                     />
                   </div>
                 </div>

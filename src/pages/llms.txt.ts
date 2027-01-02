@@ -46,6 +46,13 @@ export const GET: APIRoute = async () => {
       }
     }
 
+    if (data.verifiedBenchmarks.length > 0) {
+      lines.push('- Verified Benchmarks & Technical Facts:');
+      for (const fact of data.verifiedBenchmarks) {
+        lines.push(`  - ${fact}`);
+      }
+    }
+
     if (data.plans.length > 0) {
       lines.push('- Plans & Limits:');
       for (const plan of data.plans) {

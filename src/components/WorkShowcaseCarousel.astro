@@ -136,8 +136,12 @@ const totalFormatted = String(items.length).padStart(2, '0');
                   <img
                     src={item.data.demo.src}
                     alt={item.data.demo.alt ?? `${item.data.name} preview`}
-                    class="block w-full"
-                    loading="eager"
+                    width={item.data.demo.width}
+                    height={item.data.demo.height}
+                    class="block h-auto w-full"
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    fetchpriority={index === 0 ? 'high' : undefined}
                   />
                 </a>
               </div>

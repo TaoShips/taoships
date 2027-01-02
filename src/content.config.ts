@@ -22,6 +22,7 @@ const apps = defineCollection({
     dateModified: z.coerce.date(),
     pricingSummary: z.string().optional(),
     highlights: z.array(z.string()).default([]),
+    verifiedBenchmarks: z.array(z.string()).default([]),
     features: z
       .array(
         z.object({
@@ -37,6 +38,8 @@ const apps = defineCollection({
           caption: z.string(),
           src: z.string(),
           alt: z.string(),
+          width: z.number().optional(),
+          height: z.number().optional(),
         }),
       )
       .default([]),
@@ -58,6 +61,8 @@ const apps = defineCollection({
         src: z.string(),
         alt: z.string().optional(),
         caption: z.string().optional(),
+        width: z.number().optional(),
+        height: z.number().optional(),
       })
       .optional(),
     testimonials: z

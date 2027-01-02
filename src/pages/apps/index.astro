@@ -213,8 +213,12 @@ const schema = buildGraph([
                     <img
                       src={app.data.demo.src}
                       alt={app.data.demo.alt ?? `${app.data.name} preview`}
-                      class="block w-full"
+                      width={app.data.demo.width}
+                      height={app.data.demo.height}
+                      class="block h-auto w-full"
                       loading="eager"
+                      decoding="async"
+                      fetchpriority="high"
                     />
                   </a>
                 </div>
